@@ -1,0 +1,416 @@
+{
+  "version": "2026-12-07-v1905",
+  "updatedAt": 1796627852023,
+  "students": [
+    {
+      "id": 1,
+      "num": "01",
+      "name": "陳柏立",
+      "points": 46,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 2,
+      "num": "02",
+      "name": "陳弘量",
+      "points": 41,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 3,
+      "num": "03",
+      "name": "陳弈之",
+      "points": 34,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 4,
+      "num": "04",
+      "name": "鄭芊楠",
+      "points": 43,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 5,
+      "num": "05",
+      "name": "張可宜",
+      "points": 45,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 6,
+      "num": "06",
+      "name": "張素文",
+      "points": 46,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 7,
+      "num": "07",
+      "name": "周景謙",
+      "points": 63,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 8,
+      "num": "08",
+      "name": "周葆妍",
+      "points": 49,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 9,
+      "num": "09",
+      "name": "徐歌",
+      "points": 42,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 10,
+      "num": "10",
+      "name": "鍾允陶",
+      "points": 65,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 11,
+      "num": "11",
+      "name": "鍾曜駿",
+      "points": 43,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 12,
+      "num": "12",
+      "name": "方睿晴",
+      "points": 42,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 13,
+      "num": "13",
+      "name": "許梓晙",
+      "points": 47,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 14,
+      "num": "14",
+      "name": "葉御琳",
+      "points": 50,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 15,
+      "num": "15",
+      "name": "郭靖希",
+      "points": 44,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 16,
+      "num": "16",
+      "name": "林寶",
+      "points": 40,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 17,
+      "num": "17",
+      "name": "林宥孜",
+      "points": 52,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 18,
+      "num": "18",
+      "name": "林奕謙",
+      "points": 34,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 19,
+      "num": "19",
+      "name": "劉綽妍",
+      "points": 35,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 20,
+      "num": "20",
+      "name": "李靖祈",
+      "points": 45,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 21,
+      "num": "21",
+      "name": "梁晞雅",
+      "points": 33,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 22,
+      "num": "22",
+      "name": "梁凱博",
+      "points": 39,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 23,
+      "num": "23",
+      "name": "梁珼怡",
+      "points": 47,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 24,
+      "num": "24",
+      "name": "梁禮昭",
+      "points": 43,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 25,
+      "num": "25",
+      "name": "梁祐喬",
+      "points": 44,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 26,
+      "num": "26",
+      "name": "李宗睿",
+      "points": 45,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 27,
+      "num": "27",
+      "name": "李雨桐",
+      "points": 47,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 28,
+      "num": "28",
+      "name": "廖珞謙",
+      "points": 37,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 29,
+      "num": "29",
+      "name": "劉朋朋",
+      "points": 48,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 30,
+      "num": "30",
+      "name": "邱添",
+      "points": 40,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 31,
+      "num": "31",
+      "name": "蕭沛楠",
+      "points": 58,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 32,
+      "num": "32",
+      "name": "曾憲熙",
+      "points": 51,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 33,
+      "num": "33",
+      "name": "謝明曦",
+      "points": 43,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 34,
+      "num": "34",
+      "name": "文思穎",
+      "points": 51,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 35,
+      "num": "35",
+      "name": "黃靖恩",
+      "points": 46,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 36,
+      "num": "36",
+      "name": "黃正然",
+      "points": 40,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 37,
+      "num": "37",
+      "name": "王嘉昕",
+      "points": 52,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 38,
+      "num": "38",
+      "name": "黃煒晉",
+      "points": 62,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 39,
+      "num": "39",
+      "name": "黃宇芊",
+      "points": 65,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 40,
+      "num": "40",
+      "name": "吳凱峰",
+      "points": 59,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    },
+    {
+      "id": 41,
+      "num": "41",
+      "name": "張晨宇",
+      "points": 51,
+      "redeemedCount": 0,
+      "attendance": "present",
+      "recess": false,
+      "note": ""
+    }
+  ]
+}
