@@ -3,525 +3,418 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="2B計分系統">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>2B 班級計分與禮物系統 (Gemini 3.8 Flash 優先版)</title>
-  
-  <!-- Tailwind CSS & FontAwesome CDNs -->
+  <title>2B 班級計分與禮物系統</title>
+  <!-- Tailwind CSS with fallback styling -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    /* Native Fallback Styles if CDNs are blocked */
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg-page: #f1f5f9;
+    }
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    
-    /* Touch Physics & iOS Safe Area Scrolling */
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+    /* Fallback layout utilities in case Tailwind CDN is blocked by firewall */
+    .hidden { display: none !important; }
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
     }
-
-    /* Modal Backdrop Transitions */
-    .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
+    .student-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    
-    /* Monster Avatar Hover Effects */
-    .monster-avatar-container {
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .student-card:active {
+      transform: scale(0.98);
     }
-    .student-card:hover .monster-avatar-container {
-      transform: scale(1.08) rotate(-2deg);
+    .student-card.selected {
+      border: 2.5px solid #0d9488 !important;
+      background-color: #f0fdfa !important;
+      box-shadow: 0 8px 20px -4px rgba(13, 148, 136, 0.25);
     }
-
-    /* Progress bar smooth transition */
-    .progress-fill {
-      transition: width 0.4s ease-out;
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+    }
+    .score-float {
+      animation: floatUp 0.9s ease-out forwards;
+      pointer-events: none;
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+<body class="bg-slate-100 text-slate-800 antialiased select-none">
 
-  <!-- Main Application Header -->
-  <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center space-x-3">
-        <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-md flex items-center justify-center text-white text-2xl shadow-inner">
-          <i class="fa-solid fa-graduation-cap"></i>
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Title & Badge -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-xl shadow-inner">
+            🎓
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight">2B 班級計分與禮物系統</h1>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold bg-emerald-950/40 text-emerald-200 rounded-full border border-emerald-400/30">
+                Gemini 3.8 Flash AI
+              </span>
+            </div>
+            <p class="text-[11px] text-teal-100 font-medium">每 30 分即可兌換 1 份禮物 🎁</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
-            2B 班級計分與禮物系統
-            <span class="text-xs bg-emerald-800/60 text-emerald-100 px-2.5 py-0.5 rounded-full font-semibold border border-white/20">
-              Gemini 3.8 Flash AI 增強版
-            </span>
-          </h1>
-          <p class="text-xs text-emerald-100 font-medium hidden sm:block">每 30 分即可兌換 1 份禮物 🎁 ‧ 41 位學生系統</p>
-        </div>
+
+        <!-- Sync Status Pill -->
+        <button onclick="openModal('syncModal')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/30 hover:bg-slate-900/50 border border-white/20 text-xs font-bold transition-all">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <span id="sync-label">本機模式 (點擊設定 GitHub 同步)</span>
+        </button>
       </div>
 
-      <!-- Class Statistics Summary Bar -->
-      <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold">
-        <div class="bg-white/15 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-2">
-          <i class="fa-solid fa-star text-amber-300"></i>
-          <span>全班總分: <span id="stat-total-points" class="text-base font-bold text-amber-200">1657</span></span>
+      <!-- Class Totals Bar -->
+      <div class="flex flex-wrap items-center gap-2 mt-2.5 pt-2.5 border-t border-white/15 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-xl font-bold">
+          <span>⭐ 全班總分:</span>
+          <span id="totalClassPoints" class="text-base sm:text-lg font-black text-amber-300">1657</span>
         </div>
-        <div class="bg-white/15 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-2">
-          <i class="fa-solid fa-gift text-pink-300"></i>
-          <span>已換禮物: <span id="stat-total-gifts" class="text-base font-bold text-pink-200">0</span> 份</span>
+        <div class="flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-xl font-bold">
+          <span>🎁 已換禮物:</span>
+          <span id="totalRedeemedGifts" class="text-base sm:text-lg font-black text-pink-200">0</span>
+          <span>份</span>
         </div>
-        <div id="stat-recess-badge" class="bg-rose-500/80 px-3 py-1.5 rounded-xl text-white font-bold animate-pulse cursor-pointer hidden flex items-center gap-1.5" onclick="openModal('recessModal')">
-          <i class="fa-solid fa-bell"></i>
-          <span>留小息: <span id="stat-recess-count">0</span> 人</span>
+        <div class="flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-xl font-bold">
+          <span>🚨 留小息:</span>
+          <span id="recessCountBadge" class="text-base sm:text-lg font-black text-rose-200">0</span>
+          <span>人</span>
         </div>
-        <button id="sync-status-btn" onclick="openModal('syncModal')" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/20 flex items-center gap-1.5 transition-all cursor-pointer">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-          <span id="sync-label">連線中...</span>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Layout -->
-  <main class="max-w-7xl mx-auto px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
-
-    <!-- Action Toolbar Controls -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
-      
-      <!-- Search & Multi-Select Input -->
-      <div class="flex items-center gap-2 w-full md:w-auto flex-1 max-w-md">
-        <div class="relative w-full">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-          <input type="text" id="searchInput" placeholder="搜尋學生姓名或座號 (例如: 1, 07, 周景謙)..." 
-                 oninput="handleSearch(this.value)"
-                 class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+  <!-- Main Toolbar -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-16">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-3 sm:p-4 mb-4 space-y-3">
+      <!-- Search & Filter Row -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="搜尋學生名字或座號 (例如: 01 或 陳柏立)..."
+                 class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
         </div>
-        <button id="btn-toggle-multiselect" onclick="toggleMultiSelectMode()" 
-                class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap border border-slate-300">
-          <i class="fa-solid fa-square-check text-slate-500"></i>
-          <span>多選模式</span>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="filterRecessBtn" onclick="toggleRecessFilter()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all">
+            🚨 只看留小息
+          </button>
+          <button id="multiSelectBtn" onclick="toggleMultiSelectMode()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all">
+            ☑️ 多選學生
+          </button>
+          <button onclick="openBatchModal('all')" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-all">
+            🌟 全班加/扣分
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Select Action Banner (Visible when multi-select is active) -->
+      <div id="multiSelectBar" class="hidden bg-indigo-600 text-white rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-md">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span>已選擇 <strong id="selectedCountText" class="text-amber-300 text-base">0</strong> 位學生</span>
+          <button onclick="selectAllVisible()" class="px-2.5 py-1 bg-white/20 hover:bg-white/30 rounded-xl text-xs">全選</button>
+          <button onclick="clearSelection()" class="px-2.5 py-1 bg-white/20 hover:bg-white/30 rounded-xl text-xs">清除</button>
+        </div>
+        <button onclick="openBatchModal('selected')" class="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-xl shadow">
+          為已選學生加/扣分
         </button>
       </div>
 
-      <!-- Feature Tool Buttons -->
-      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-        <!-- AI Scanner Primary Button -->
-        <button onclick="openModal('aiModal')" class="px-3.5 py-2 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 border border-rose-400/30">
-          <i class="fa-solid fa-camera-retro text-base"></i>
-          <span>拍照 AI 計分 (Gemini 3.8)</span>
+      <!-- Classroom Tools Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
+        <button onclick="openModal('aiScannerModal')" class="col-span-2 sm:col-span-1 lg:col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-2xl shadow-sm transition-all">
+          <span>📸 AI 拍照計分 (Gemini 3.8)</span>
         </button>
-        
-        <button onclick="openModal('lotteryModal')" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-dice"></i>
-          <span>隨機抽籤</span>
+        <button onclick="openModal('leaderboardModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-2xl transition-all">
+          <span>🏆 總結看板</span>
         </button>
-
-        <button onclick="openModal('timerModal')" class="px-3 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-stopwatch"></i>
-          <span>倒數計時</span>
+        <button onclick="openModal('lotteryModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-2xl transition-all">
+          <span>🎲 隨機抽籤</span>
         </button>
-
-        <button onclick="openModal('groupModal')" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-users-viewfinder"></i>
-          <span>隨機分組</span>
+        <button onclick="openModal('timerModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-2xl transition-all">
+          <span>⏱️ 倒數計時</span>
         </button>
-
-        <button onclick="openModal('summaryModal')" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>總結看板</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Multi-Select Action Banner (Hidden by default) -->
-    <div id="multiselect-bar" class="bg-emerald-900 text-white p-3 sm:p-4 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-3 hidden border border-emerald-700">
-      <div class="flex items-center gap-3">
-        <span class="bg-emerald-700 text-emerald-100 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold">
-          已選取 <span id="selected-count" class="text-amber-300 font-extrabold">0</span> 位學生
-        </span>
-        <button onclick="selectAllStudents(true)" class="text-xs text-emerald-200 underline hover:text-white">全選</button>
-        <button onclick="selectAllStudents(false)" class="text-xs text-emerald-200 underline hover:text-white">取消全選</button>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openBulkPointModal(1)" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow">
-          <i class="fa-solid fa-plus"></i> 集體加分數
-        </button>
-        <button onclick="openBulkPointModal(-1)" class="px-3 py-1.5 bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow">
-          <i class="fa-solid fa-minus"></i> 集體扣分數
-        </button>
-        <button onclick="toggleMultiSelectMode()" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-xl">
-          退出多選
+        <button onclick="openModal('groupModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-2xl transition-all">
+          <span>👥 隨機分組</span>
         </button>
       </div>
     </div>
 
-    <!-- Student Cards Grid Container (41 Students) -->
-    <div id="students-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-      <!-- Generated dynamically by JavaScript -->
+    <!-- Students Grid -->
+    <div id="studentsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+      <!-- Cards dynamically rendered here -->
     </div>
+
+    <!-- Empty Search State -->
+    <div id="emptySearchState" class="hidden text-center py-12 bg-white rounded-3xl border border-slate-200 mt-4">
+      <div class="text-4xl mb-2">🔍</div>
+      <p class="text-slate-500 font-bold text-sm">找不到符合條件的學生</p>
+      <button onclick="clearSearch()" class="mt-3 px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl">顯示全部學生</button>
+    </div>
+
+    <!-- Footer Controls -->
+    <footer class="mt-8 bg-white rounded-3xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="font-bold">
+        2B 班級專用版 • 41 位學生名單已載入
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button onclick="exportBackupJson()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">
+          💾 匯出備份
+        </button>
+        <button onclick="forceHardRefresh()" class="px-3 py-2 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold rounded-xl">
+          🔄 強制重新整理
+        </button>
+        <button onclick="openModal('resetConfirmModal')" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl">
+          ⚠️ 重置為最新預設分數
+        </button>
+      </div>
+    </footer>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-6">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>2B 班級專用版 ‧ 41 位學生完整名單已載入 (版本 v1657)</div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <button onclick="forceHardRefresh()" class="hover:text-cyan-600 font-semibold flex items-center gap-1">
-          <i class="fa-solid fa-arrows-rotate"></i> 強制重新整理
-        </button>
-        <button onclick="exportBackupJSON()" class="hover:text-emerald-600 font-semibold flex items-center gap-1">
-          <i class="fa-solid fa-download"></i> 匯出備份
-        </button>
-        <button onclick="confirmResetAllData()" class="hover:text-rose-600 font-semibold flex items-center gap-1">
-          <i class="fa-solid fa-rotate-left"></i> 重置為最新預設分數
-        </button>
-      </div>
-    </div>
-  </footer>
+  <!-- ==================== MODALS ==================== -->
 
-  <!-- ==================== MODAL DIALOGS ==================== -->
-
-  <!-- 1. AI Whiteboard Scanner Modal (Gemini 3.8 Flash) -->
-  <div id="aiModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-100">
-      
-      <!-- Modal Header -->
-      <div class="bg-gradient-to-r from-rose-600 to-pink-600 text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-camera-retro text-xl"></i>
-          <h3 class="font-extrabold text-lg">拍照 AI 智能計分 (Gemini 3.8 Flash 優先版)</h3>
-        </div>
-        <button onclick="closeModal('aiModal')" class="text-white/80 hover:text-white p-1 rounded-full text-xl leading-none">&times;</button>
-      </div>
-
-      <!-- Modal Body (Scrollable for iOS Safari) -->
-      <div class="p-4 sm:p-6 overflow-y-auto touch-scroll space-y-4 flex-1">
-
-        <!-- API Key Input Box -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold flex items-center gap-1.5 text-amber-800">
-              <i class="fa-solid fa-key"></i> Google Gemini API Key (Google AI Studio 專用)
-            </span>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold hover:text-emerald-800">
-              免費獲取 Key ↗
-            </a>
+  <!-- 1. Individual Student Point & Detail Modal -->
+  <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-animate bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="modalStudentAvatar" class="w-12 h-12 bg-white rounded-2xl p-1 flex items-center justify-center shadow"></div>
+          <div>
+            <div class="text-xs font-bold text-teal-100" id="modalStudentNum">#01</div>
+            <h3 class="text-lg font-black" id="modalStudentName">學生姓名</h3>
           </div>
-          <input type="password" id="userApiKey" placeholder="貼上您的 Gemini API Key (以 AIza 開頭)..." 
-                 onchange="saveApiKey(this.value)"
-                 class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
-          <p class="text-[11px] text-amber-700/90 leading-relaxed">
-            💡 系統優先調用 <strong class="text-amber-900">gemini-3.8-flash</strong> 端點 (自動備援至 3.6-flash)。Key 僅儲存於您的瀏覽器中。
-          </p>
+        </div>
+        <button onclick="closeModal('studentModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto touch-scroll space-y-4">
+        <!-- Current Score Summary -->
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-slate-400">可用分數</div>
+            <div id="modalStudentPoints" class="text-2xl font-black text-teal-600">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-400">可換禮物</div>
+            <div id="modalStudentAvailableGifts" class="text-2xl font-black text-pink-600">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-400">已換禮物</div>
+            <div id="modalStudentRedeemed" class="text-2xl font-black text-slate-700">0</div>
+          </div>
         </div>
 
-        <!-- Camera & Photo Select Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="cursor-pointer bg-gradient-to-br from-rose-50 to-pink-50 hover:from-rose-100 hover:to-pink-100 border-2 border-dashed border-rose-300 rounded-2xl p-4 text-center transition-all flex flex-col items-center justify-center gap-2 group">
-            <i class="fa-solid fa-camera text-3xl text-rose-500 group-hover:scale-110 transition-transform"></i>
-            <div>
-              <div class="font-extrabold text-sm text-slate-800">即時拍攝照片</div>
-              <div class="text-xs text-slate-500">開啟 iPhone / 裝置鏡頭</div>
-            </div>
-            <input type="file" accept="image/*" capture="environment" onchange="handleImageSelected(event)" class="hidden">
-          </label>
-
-          <label class="cursor-pointer bg-gradient-to-br from-indigo-50 to-blue-50 hover:from-indigo-100 hover:to-blue-100 border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-center transition-all flex flex-col items-center justify-center gap-2 group">
-            <i class="fa-solid fa-images text-3xl text-indigo-500 group-hover:scale-110 transition-transform"></i>
-            <div>
-              <div class="font-extrabold text-sm text-slate-800">從相片庫 / 檔案選取</div>
-              <div class="text-xs text-slate-500">選擇手機相簿現有照片</div>
-            </div>
-            <input type="file" accept="image/*" onchange="handleImageSelected(event)" class="hidden">
-          </label>
+        <!-- Quick Add Points -->
+        <div>
+          <label class="block text-xs font-extrabold text-emerald-700 mb-2">➕ 快速加分</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="adjustCurrentStudentPoints(1)" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-xl text-sm">+1</button>
+            <button onclick="adjustCurrentStudentPoints(2)" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-xl text-sm">+2</button>
+            <button onclick="adjustCurrentStudentPoints(3)" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-xl text-sm">+3</button>
+            <button onclick="adjustCurrentStudentPoints(5)" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-xl text-sm">+5</button>
+          </div>
         </div>
 
-        <!-- Image Preview Box -->
-        <div id="ai-preview-box" class="hidden border border-slate-200 rounded-2xl p-3 bg-slate-50 text-center space-y-3">
-          <img id="ai-preview-img" src="" alt="Whiteboard Preview" class="max-h-56 mx-auto rounded-xl object-contain shadow-sm border border-slate-200">
-          <button id="btn-run-ai" onclick="processWhiteboardImage()" class="w-full py-2.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-sm rounded-xl shadow transition-all flex items-center justify-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>開始 Gemini 3.8 辨識加分</span>
+        <!-- Quick Deduct Points -->
+        <div>
+          <label class="block text-xs font-extrabold text-rose-700 mb-2">➖ 快速扣分</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="adjustCurrentStudentPoints(-1)" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-xl text-sm">-1</button>
+            <button onclick="adjustCurrentStudentPoints(-2)" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-xl text-sm">-2</button>
+            <button onclick="adjustCurrentStudentPoints(-3)" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-xl text-sm">-3</button>
+            <button onclick="adjustCurrentStudentPoints(-5)" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-xl text-sm">-5</button>
+          </div>
+        </div>
+
+        <!-- Custom Score Input -->
+        <div class="flex gap-2">
+          <input type="number" id="customPointDelta" placeholder="自訂加減分數 (如 10 或 -4)" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <button onclick="applyCustomStudentDelta()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl">套用</button>
+        </div>
+
+        <!-- Gift Redemption -->
+        <div class="pt-1">
+          <button id="modalRedeemBtn" onclick="redeemGiftForCurrentStudent()" class="w-full py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 disabled:opacity-40 text-white font-black text-sm rounded-2xl shadow transition-all">
+            🎁 登記兌換 1 份禮物 (不扣總分)
           </button>
         </div>
 
-        <!-- Scanning Loader -->
-        <div id="ai-loading" class="hidden py-8 text-center space-y-3">
-          <div class="inline-block animate-spin text-rose-500 text-4xl">
-            <i class="fa-solid fa-circle-notch"></i>
-          </div>
-          <div class="font-extrabold text-slate-700 text-sm">Gemini 3.8 AI 正在辨識黑板文字與座號...</div>
-          <p class="text-xs text-slate-400">系統會自動跳過模糊數字並歸類至待查清單</p>
-        </div>
-
-        <!-- AI Analysis Results & Recognition Output -->
-        <div id="ai-result-section" class="hidden space-y-4 pt-2">
-          <div class="flex items-center justify-between border-b pb-2">
-            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <i class="fa-solid fa-check-double text-emerald-500"></i> AI 辨識結果確認 (可修改分數或刪除)
-            </h4>
-            <span id="ai-recognized-count" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
-              成功辨識 0 個清晰座號
-            </span>
+        <!-- Attendance & Recess Status -->
+        <div class="border-t border-slate-100 pt-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">考勤狀態</span>
+            <select id="modalAttendanceSelect" onchange="updateStudentAttendance(this.value)" class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold">
+              <option value="present">✅ 正常上課</option>
+              <option value="late">⏰ 遲到</option>
+              <option value="absent">🏠 缺席 / 請假</option>
+            </select>
           </div>
 
-          <!-- List of Clearly Recognized Seat Numbers -->
-          <div id="ai-seats-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <!-- Dynamically populated -->
-          </div>
+          <label class="flex items-center justify-between p-3 bg-rose-50/70 border border-rose-200 rounded-2xl cursor-pointer">
+            <span class="text-xs font-extrabold text-rose-800">🚨 標記為「留小息」</span>
+            <input type="checkbox" id="modalRecessCheckbox" onchange="toggleStudentRecess(this.checked)" class="w-5 h-5 accent-rose-600 rounded">
+          </label>
 
-          <!-- Skipped / Unclear Items Warning Box -->
-          <div id="ai-unclear-box" class="hidden bg-orange-50 border border-orange-200 rounded-2xl p-3.5 space-y-2">
-            <div class="flex items-center gap-2 text-xs font-extrabold text-orange-800">
-              <i class="fa-solid fa-triangle-exclamation text-orange-500"></i>
-              <span>不清晰 / 跳過未自動處置項 (需人工確認):</span>
-            </div>
-            <ul id="ai-unclear-list" class="text-xs text-orange-900 list-disc list-inside space-y-1">
-              <!-- Dynamically populated -->
-            </ul>
-          </div>
-
-          <!-- Inline Manual Supplement Tool Bar -->
-          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-plus-circle text-emerald-600"></i>
-              <span>手動補填 / 新增座號分數:</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="manualSeatSelect" class="bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none">
-                <!-- 1 to 41 seats generated by JS -->
-              </select>
-              <input type="number" id="manualPtsInput" value="1" min="1" max="99" class="w-14 bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs font-bold text-center focus:outline-none">
-              <button onclick="addManualSeatItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-sm">
-                加入清單
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Modal Sticky Footer Button (Optimized for iPhone Home Bar) -->
-      <div class="p-4 bg-slate-50 border-t border-slate-200 shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <button id="btn-apply-ai" onclick="applyAiScanResults()" disabled class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-sm sm:text-base rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>確認無誤，一鍵更新全班分數！</span>
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- 2. Single Student Point Adjust Modal -->
-  <div id="pointModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div id="modal-student-avatar" class="w-12 h-12 rounded-2xl bg-white/20 p-1"></div>
           <div>
-            <h3 id="modal-student-title" class="font-extrabold text-lg">#01 陳柏立</h3>
-            <div class="text-xs text-emerald-100">目前可用分數: <span id="modal-student-pts" class="font-bold text-amber-200 text-sm">0</span> 分</div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">📝 教師備註 (功課/行為紀錄)</label>
+            <div class="flex gap-2">
+              <input type="text" id="modalNoteInput" placeholder="輸入備註事項..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+              <button onclick="saveStudentNote()" class="px-3 py-2 bg-slate-800 text-white text-xs font-bold rounded-xl">儲存</button>
+            </div>
           </div>
         </div>
-        <button onclick="closeModal('pointModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
-      </div>
-
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto touch-scroll">
-        <!-- Direct Quick Score Buttons -->
-        <div>
-          <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">快速調整</label>
-          <div class="grid grid-cols-4 gap-2">
-            <button onclick="quickAdjustScore(1)" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-sm rounded-xl border border-emerald-200">+1 分</button>
-            <button onclick="quickAdjustScore(2)" class="py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-black text-sm rounded-xl border border-emerald-300">+2 分</button>
-            <button onclick="quickAdjustScore(5)" class="py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm rounded-xl border border-emerald-600 shadow">+5 分</button>
-            <button onclick="quickAdjustScore(-1)" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-sm rounded-xl border border-rose-200">-1 分</button>
-          </div>
-        </div>
-
-        <!-- Preset Positive Behaviors -->
-        <div>
-          <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">👍 良好表現 (+1至+2分)</label>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button onclick="quickAdjustScore(1, '積極回答')" class="p-2.5 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-left font-bold text-slate-700 flex items-center justify-between">
-              <span>積極回答問題</span> <span class="text-emerald-600 font-black">+1</span>
-            </button>
-            <button onclick="quickAdjustScore(1, '專心聽講')" class="p-2.5 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-left font-bold text-slate-700 flex items-center justify-between">
-              <span>上課專心聽講</span> <span class="text-emerald-600 font-black">+1</span>
-            </button>
-            <button onclick="quickAdjustScore(2, '樂於助人')" class="p-2.5 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-left font-bold text-slate-700 flex items-center justify-between">
-              <span>主動協助同學</span> <span class="text-emerald-600 font-black">+2</span>
-            </button>
-            <button onclick="quickAdjustScore(2, '作業優秀')" class="p-2.5 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-left font-bold text-slate-700 flex items-center justify-between">
-              <span>功課寫作優秀</span> <span class="text-emerald-600 font-black">+2</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Student Note Section -->
-        <div>
-          <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-1">📝 個人備註 / 紀錄</label>
-          <input type="text" id="modal-student-note-input" placeholder="輸入備註 (如: 帶課本、欠交工作紙)..." 
-                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
-      </div>
-
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="saveStudentNote()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow">
-          儲存備註
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- 3. Gift Redemption Modal -->
-  <div id="giftModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-      <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white p-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <i class="fa-solid fa-gift text-3xl"></i>
-          <div>
-            <h3 id="gift-modal-student-title" class="font-extrabold text-lg">兌換禮物</h3>
-            <p class="text-xs text-pink-100">每 30 分即可兌換 1 份精美禮物</p>
-          </div>
-        </div>
-        <button onclick="closeModal('giftModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
+  <!-- 2. Batch / Whole Class Points Modal -->
+  <div id="batchModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+        <h3 id="batchModalTitle" class="text-base font-black">🌟 全班統一加/扣分</h3>
+        <button onclick="closeModal('batchModal')" class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center font-bold">✕</button>
       </div>
-
       <div class="p-5 space-y-4">
-        <div class="bg-pink-50 border border-pink-200 rounded-2xl p-4 text-center space-y-1">
-          <div class="text-xs text-pink-700 font-bold">目前可用分數</div>
-          <div id="gift-modal-pts" class="text-3xl font-black text-pink-600">0</div>
-          <div id="gift-modal-eligible" class="text-xs font-extrabold text-emerald-600 pt-1">
-            可兌換 <span id="gift-modal-count" class="text-base font-black">0</span> 份禮物
-          </div>
+        <p id="batchModalSubtitle" class="text-xs font-bold text-slate-600">將套用至全班 41 位學生</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="applyBatchPoints(1)" class="py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-2xl">+1 分</button>
+          <button onclick="applyBatchPoints(2)" class="py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-2xl">+2 分</button>
+          <button onclick="applyBatchPoints(5)" class="py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-black rounded-2xl">+5 分</button>
+          <button onclick="applyBatchPoints(-1)" class="py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-2xl">-1 分</button>
+          <button onclick="applyBatchPoints(-2)" class="py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-2xl">-2 分</button>
+          <button onclick="applyBatchPoints(-5)" class="py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black rounded-2xl">-5 分</button>
         </div>
-
-        <button id="btn-redeem-action" onclick="executeRedeemGift()" class="w-full py-3 bg-pink-500 hover:bg-pink-600 text-white font-black text-base rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
-          <i class="fa-solid fa-gift"></i>
-          <span>扣除 30 分，立即兌換 1 份禮物！</span>
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- 4. Summary & Rankings Modal -->
-  <div id="summaryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-100">
-      <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <h3 class="font-extrabold text-lg flex items-center gap-2">
-          <i class="fa-solid fa-chart-pie text-amber-400"></i> 2B 班級成績總結看板
-        </h3>
-        <button onclick="closeModal('summaryModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto touch-scroll flex-1 space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500 font-bold">全班學生人數</div>
-            <div class="text-xl font-black text-slate-800">41 人</div>
-          </div>
-          <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
-            <div class="text-xs text-amber-700 font-bold">全班累積總分</div>
-            <div id="summary-total-pts" class="text-xl font-black text-amber-600">0</div>
-          </div>
-          <div class="bg-pink-50 p-3 rounded-2xl border border-pink-200">
-            <div class="text-xs text-pink-700 font-bold">已兌換總禮物數</div>
-            <div id="summary-total-gifts" class="text-xl font-black text-pink-600">0 份</div>
-          </div>
-          <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
-            <div class="text-xs text-emerald-700 font-bold">人均平均得分</div>
-            <div id="summary-avg-pts" class="text-xl font-black text-emerald-600">0.0</div>
-          </div>
-        </div>
-
+  <!-- 3. Gemini 3.8 Flash AI Whiteboard Scanner Modal -->
+  <div id="aiScannerModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-violet-700 to-indigo-700 text-white flex items-center justify-between">
         <div>
-          <h4 class="font-extrabold text-sm text-slate-700 mb-2 flex items-center justify-between">
-            <span>🏆 分數排行榜 (Top 10)</span>
-          </h4>
-          <div id="leaderboard-list" class="space-y-1.5">
-            <!-- Dynamically populated -->
+          <h3 class="text-base font-black">📸 AI 黑板/工作紙拍照計分</h3>
+          <p class="text-[11px] text-indigo-200">Gemini 3.8 Flash 視覺辨識 • 支援逐項修改分數或刪除</p>
+        </div>
+        <button onclick="closeModal('aiScannerModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto touch-scroll space-y-4">
+        <!-- Gemini API Key Input -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-extrabold text-slate-700">Gemini API Key</label>
+            <span class="text-[10px] text-slate-400">自動儲存於本機</span>
+          </div>
+          <input type="password" id="userApiKey" onchange="saveGeminiApiKey(this.value)" placeholder="貼上 AIzaSy... 金鑰"
+                 class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-violet-500 focus:outline-none">
+        </div>
+
+        <!-- Capture Buttons -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs rounded-2xl cursor-pointer shadow transition-all text-center">
+            <span class="text-lg">📷</span>
+            <span>即時拍攝相片</span>
+            <input type="file" accept="image/*" capture="environment" onchange="handleAiImageUpload(event)" class="hidden">
+          </label>
+          <label class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs rounded-2xl cursor-pointer transition-all text-center">
+            <span class="text-lg">🖼️</span>
+            <span>從相片庫選取</span>
+            <input type="file" accept="image/*" onchange="handleAiImageUpload(event)" class="hidden">
+          </label>
+        </div>
+
+        <!-- Image Preview & Loading Spinner -->
+        <div id="aiPreviewContainer" class="hidden space-y-2">
+          <img id="aiPreviewImg" src="" alt="Preview" class="w-full max-h-48 object-contain rounded-2xl border border-slate-200 bg-slate-900">
+        </div>
+
+        <div id="aiLoadingBox" class="hidden py-6 text-center space-y-2 bg-violet-50 rounded-2xl border border-violet-200">
+          <div class="inline-block w-7 h-7 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs font-extrabold text-violet-800">Gemini 3.8 Flash 正在辨識座號與分數...</p>
+        </div>
+
+        <!-- Unclear Items Warning Box -->
+        <div id="aiUnclearBox" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-1">
+          <div class="text-xs font-black text-amber-800">⚠️ 以下字跡較模糊，AI 已跳過未自動計分（請下方手動補填）：</div>
+          <ul id="aiUnclearList" class="text-xs text-amber-900 list-disc pl-5 space-y-0.5"></ul>
+        </div>
+
+        <!-- Editable AI Results List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">📋 辨識及待確認名單 (<span id="aiRecognizedCount">0</span> 項)</span>
+            <button onclick="clearAiResults()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">清空列表</button>
+          </div>
+          <div id="aiResultsList" class="space-y-2 max-h-56 overflow-y-auto touch-scroll">
+            <div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400 font-bold">
+              請拍攝黑板座號或使用下方手動補填
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- 5. Recess / Detention List Modal -->
-  <div id="recessModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-      <div class="bg-rose-600 text-white p-5 flex items-center justify-between">
-        <h3 class="font-extrabold text-lg flex items-center gap-2">
-          <i class="fa-solid fa-bell"></i> 留小息名單紀錄
-        </h3>
-        <button onclick="closeModal('recessModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
-      </div>
-
-      <div class="p-5 space-y-4 max-h-[60vh] overflow-y-auto touch-scroll">
-        <div id="recess-list-container" class="space-y-2">
-          <!-- Dynamically populated -->
-        </div>
-      </div>
-
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-        <button onclick="clearAllRecess()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl">
-          清空全班小息名單
-        </button>
-        <button onclick="closeModal('recessModal')" class="px-5 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl shadow">
-          完成
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. Random Lottery Picker Modal -->
-  <div id="lotteryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-5 border border-slate-100">
-      <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-lg text-slate-800">🎲 隨機學生抽籤</h3>
-        <button onclick="closeModal('lotteryModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
-      </div>
-
-      <div class="py-6 bg-gradient-to-b from-amber-50 to-orange-50 rounded-3xl border border-amber-200 flex flex-col items-center justify-center gap-3">
-        <div id="lottery-avatar" class="w-24 h-24 bg-white rounded-full p-2 shadow-md"></div>
-        <div id="lottery-name" class="text-2xl font-black text-slate-800">準備抽籤...</div>
-      </div>
-
-      <button onclick="startLotteryDraw()" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-black text-base rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
-        <i class="fa-solid fa-dice text-xl"></i>
-        <span>開始隨機抽取一位學生！</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- 7. Cloud Sync Modal (Cross-Device iPhone <-> Website Sync) -->
-  <div id="syncModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-      <div class="bg-gradient-to-r from-cyan-600 to-teal-600 text-white p-5 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
-          <div>
-            <h3 class="font-extrabold text-lg">跨裝置雲端即時同步</h3>
-            <p class="text-xs text-cyan-100">iPhone 與電腦網頁版分數自動同步</p>
+        <!-- Manual Supplement Bar -->
+        <div class="bg-slate-100 p-3 rounded-2xl space-y-2">
+          <div class="text-[11px] font-extrabold text-slate-600">➕ 手動補填 / 修正座號</div>
+          <div class="flex gap-2">
+            <select id="manualSeatSelect" class="flex-1 px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></select>
+            <input type="number" id="manualDeltaInput" value="1" class="w-16 px-2 py-2 bg-white border border-slate-300 rounded-xl text-xs font-black text-center">
+            <button onclick="addManualAiItem()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl">加入</button>
           </div>
         </div>
-        <button onclick="closeModal('syncModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
+
+        <!-- Final Confirmation Button -->
+        <button id="confirmAiApplyBtn" onclick="applyAiScanResults()" disabled class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-black text-sm rounded-2xl shadow-lg transition-all">
+          ✅ 確認無誤，一鍵更新全班分數！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Cloud & GitHub Sync Settings Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-animate bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black">☁️ 跨裝置雲端同步設定</h3>
+          <p class="text-[11px] text-slate-300">電腦網頁版與 iPhone 桌面捷徑雙向同步</p>
+        </div>
+        <button onclick="closeModal('syncModal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">✕</button>
       </div>
 
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto touch-scroll">
+      <div class="p-4 sm:p-5 overflow-y-auto touch-scroll space-y-4">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-500">同步狀態</span>
-            <span id="sync-modal-status" class="font-extrabold text-emerald-600">已連線至雲端資料庫</span>
+            <span id="sync-modal-status" class="font-extrabold text-emerald-600">準備就緒</span>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-500">最後同步時間</span>
@@ -529,352 +422,1021 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-xs font-extrabold text-slate-700">班級同步代碼 (iPhone 與電腦需輸入相同代碼)</label>
-          <div class="flex gap-2">
-            <input type="text" id="syncRoomInput" value="2B-CLASS-MAIN" placeholder="例如: 2B-CLASS-MAIN"
-                   class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs font-bold uppercase focus:ring-2 focus:ring-teal-500 focus:outline-none">
-            <button onclick="changeSyncRoom()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow">
-              切換同步
+        <!-- GitHub Repo Direct Sync -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3 border border-slate-700 shadow-inner">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold flex items-center gap-2 text-emerald-300">
+              <span>🐙 GitHub 倉庫直接同步 (推薦)</span>
+            </div>
+            <a href="https://github.com/settings/tokens/new?scopes=repo&description=2B_Class_Sync" target="_blank" rel="noopener" class="text-[11px] text-cyan-300 underline hover:text-cyan-200">
+              產生 Token ↗
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            直接將分數儲存至您的 GitHub 專案內的 <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">class_2b_data.json</code>，電腦與 iPhone 桌面捷徑開啟即自動雙向同步！
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">GitHub 帳號 (Owner)</label>
+              <input type="text" id="ghOwnerInput" value="chricengo" placeholder="chricengo"
+                     class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-600 rounded-xl font-mono text-xs text-white focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">倉庫名稱 (Repo)</label>
+              <input type="text" id="ghRepoInput" value="26272B" placeholder="26272B"
+                     class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-600 rounded-xl font-mono text-xs text-white focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">GitHub Personal Access Token (需勾選 repo 權限)</label>
+            <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx 或 github_pat_..."
+                   class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-600 rounded-xl font-mono text-xs text-white focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="saveAndConnectGitHubSync()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow transition-all">
+              儲存並立即同步 GitHub
+            </button>
+            <button onclick="pullFromGitHub(true)" class="px-3 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl">
+              從 GitHub 拉取
             </button>
           </div>
-        </div>
-
-        <!-- Custom Firebase Config for External Hosting (e.g. GitHub Pages) -->
-        <div id="external-firebase-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-server text-amber-600"></i>
-            <span>外部網站雲端設定 (GitHub Pages 專用)</span>
-          </div>
-          <p class="text-[11px] text-amber-800 leading-relaxed">
-            偵測到您正在外部網頁開啟此系統。請貼上您的 Firebase Web Config JSON 以啟用 iPhone 與電腦即時同步：
-          </p>
-          <textarea id="customFirebaseConfigInput" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
-                    class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono text-[11px] focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
-          <button onclick="connectCustomFirebase()" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow">
-            連接雲端資料庫
-          </button>
         </div>
 
         <div class="pt-1 flex flex-col gap-2">
           <button onclick="forcePushToCloud()" class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs rounded-xl">
-            <i class="fa-solid fa-upload mr-1"></i> 立即上傳本機分數至雲端
+            ⬆️ 立即上傳本機分數至 GitHub
           </button>
           <button onclick="copySyncShareLink()" class="w-full py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 font-bold text-xs rounded-xl">
-            <i class="fa-solid fa-link mr-1"></i> 複製跨裝置同步連結 (傳給 iPhone / 電腦開啟)
+            🔗 複製跨裝置同步連結 (傳給 iPhone Safari 開啟並加入主畫面)
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 8. Countdown Timer Modal -->
-  <div id="timerModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-5 border border-slate-100">
-      <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-lg text-slate-800">⏱️ 課堂倒數計時器</h3>
-        <button onclick="closeModal('timerModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+  <!-- 5. Leaderboard Modal -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+        <h3 class="text-base font-black">🏆 2B 班級積分總結看板</h3>
+        <button onclick="closeModal('leaderboardModal')" class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center font-bold">✕</button>
       </div>
-      <div id="timer-display" class="text-5xl font-black font-mono text-indigo-600 py-4 bg-indigo-50 rounded-2xl border border-indigo-100">03:00</div>
-      <div class="grid grid-cols-3 gap-2 text-xs font-bold">
-        <button onclick="setTimerSeconds(60)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl">1 分鐘</button>
-        <button onclick="setTimerSeconds(180)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl">3 分鐘</button>
-        <button onclick="setTimerSeconds(300)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl">5 分鐘</button>
-      </div>
-      <div class="flex gap-2">
-        <button id="btn-timer-toggle" onclick="toggleTimer()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-2xl shadow">開始計時</button>
-        <button onclick="resetTimer()" class="px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-2xl">重設</button>
-      </div>
+      <div id="leaderboardContent" class="p-4 overflow-y-auto touch-scroll space-y-2"></div>
     </div>
   </div>
 
-  <!-- 9. Random Grouping Modal -->
-  <div id="groupModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-100">
-      <div class="bg-teal-600 text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <h3 class="font-extrabold text-lg">👥 班級隨機分組</h3>
-        <button onclick="closeModal('groupModal')" class="text-white/80 hover:text-white text-2xl font-bold">&times;</button>
+  <!-- 6. Random Lottery Modal -->
+  <div id="lotteryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-center">
+      <div class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
+        <h3 class="text-base font-black">🎲 幸運隨機抽籤</h3>
+        <button onclick="closeModal('lotteryModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto touch-scroll flex-1 space-y-4">
-        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-          <span class="text-xs font-bold text-slate-700">分成組數:</span>
-          <div class="flex items-center gap-2">
-            <select id="groupCountSelect" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold">
-              <option value="4">4 組</option>
-              <option value="6" selected>6 組</option>
-              <option value="8">8 組</option>
-              <option value="10">10 組</option>
-            </select>
-            <button onclick="generateRandomGroups()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow">
-              重新隨機分組
-            </button>
-          </div>
+      <div class="p-6 space-y-4">
+        <div id="lotteryDisplay" class="py-8 bg-slate-50 rounded-3xl border-2 border-dashed border-indigo-200">
+          <div id="lotteryAvatar" class="w-20 h-20 mx-auto mb-2 flex items-center justify-center text-4xl">🎁</div>
+          <div id="lotteryNum" class="text-xs font-extrabold text-indigo-600">準備抽籤</div>
+          <div id="lotteryName" class="text-2xl font-black text-slate-800 mt-1">點擊下方按鈕開始</div>
         </div>
-        <div id="groups-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <label class="flex items-center justify-center gap-2 text-xs font-bold text-slate-600">
+          <input type="checkbox" id="lotteryExcludeAbsent" checked class="accent-indigo-600">
+          <span>排除缺席學生</span>
+        </label>
+        <div class="flex gap-2">
+          <button onclick="startLotteryDraw()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-2xl shadow">開始抽籤！</button>
+          <button id="lotteryBonusBtn" onclick="rewardLotteryWinner()" class="hidden px-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm rounded-2xl shadow">+1 分</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 10. Reset Confirmation Modal (Replaces native confirm) -->
-  <div id="resetConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
-      <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl">
-        <i class="fa-solid fa-triangle-exclamation"></i>
+  <!-- 7. Countdown Timer Modal -->
+  <div id="timerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-center">
+      <div class="px-5 py-4 bg-teal-600 text-white flex items-center justify-between">
+        <h3 class="text-base font-black">⏱️ 課堂倒數計時器</h3>
+        <button onclick="closeModal('timerModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
       </div>
-      <h3 class="font-black text-lg text-slate-800">確定要重置為最新預設分數嗎？</h3>
-      <p class="text-xs text-slate-500 leading-relaxed">此操作會將雲端與所有已同步裝置的分數更新為最新預設分數 (全班總分 1,657 分)，並覆蓋舊的紀錄。</p>
-      <div class="flex gap-2 pt-2">
+      <div class="p-6 space-y-4">
+        <div id="timerDisplay" class="text-5xl font-black font-mono text-slate-800 py-4 bg-slate-50 rounded-2xl border border-slate-200">03:00</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="setTimerSeconds(60)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">1 分鐘</button>
+          <button onclick="setTimerSeconds(180)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">3 分鐘</button>
+          <button onclick="setTimerSeconds(300)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">5 分鐘</button>
+          <button onclick="setTimerSeconds(600)" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">10 分鐘</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="flex-1 py-3 bg-teal-600 hover:bg-teal-700 text-white font-black text-sm rounded-2xl">開始</button>
+          <button onclick="resetTimer()" class="px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-2xl">重設</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Random Grouping Modal -->
+  <div id="groupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <h3 class="text-base font-black">👥 課堂隨機分組</h3>
+        <button onclick="closeModal('groupModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto touch-scroll space-y-4">
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-600">分成幾組：</label>
+          <select id="groupCountSelect" class="px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold">
+            <option value="4">4 組</option>
+            <option value="5">5 組</option>
+            <option value="6" selected>6 組</option>
+            <option value="8">8 組</option>
+            <option value="10">10 組</option>
+          </select>
+          <button onclick="generateRandomGroups()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl">立即隨機分組</button>
+        </div>
+        <div id="groupsResultContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Safe Reset Confirmation Modal (No native confirm()) -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 text-center space-y-4">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="text-base font-black text-slate-800">確定重置為最新預設分數 (1,905分)？</h3>
+      <p class="text-xs text-slate-500">這將把全班 41 位學生的分數恢復為最新預設基準值，並同步更新至雲端。</p>
+      <div class="flex gap-2">
         <button onclick="closeModal('resetConfirmModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">取消</button>
-        <button onclick="executeResetAllData()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow">確定更新</button>
+        <button onclick="executeSystemReset()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-xl">確認重置</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Message Box -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-    <span id="toast-text" class="text-xs sm:text-sm font-bold">通知訊息</span>
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl flex items-center gap-2 max-w-[90vw]">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">操作完成</span>
   </div>
 
-  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // 1. Updated 41-Student Class 2B Roster Data (Total: 1657 points)
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Latest 41-Student Roster & Verified Scores (Total: 1,905 pts)
     const INITIAL_STUDENTS = [
-      { num: 1, name: "陳柏立", points: 38, redeemed: 0, attendance: "present", note: "" },
-      { num: 2, name: "陳弘量", points: 36, redeemed: 0, attendance: "present", note: "" },
-      { num: 3, name: "陳弈之", points: 32, redeemed: 0, attendance: "present", note: "" },
-      { num: 4, name: "鄭芊楠", points: 37, redeemed: 0, attendance: "present", note: "" },
-      { num: 5, name: "張可宜", points: 41, redeemed: 0, attendance: "present", note: "" },
-      { num: 6, name: "張素文", points: 33, redeemed: 0, attendance: "present", note: "" },
-      { num: 7, name: "周景謙", points: 57, redeemed: 0, attendance: "present", note: "" },
-      { num: 8, name: "周葆妍", points: 40, redeemed: 0, attendance: "present", note: "" },
-      { num: 9, name: "徐歌", points: 36, redeemed: 0, attendance: "present", note: "" },
-      { num: 10, name: "鍾允陶", points: 55, redeemed: 0, attendance: "present", note: "" },
-      { num: 11, name: "鍾曜駿", points: 37, redeemed: 0, attendance: "present", note: "" },
-      { num: 12, name: "方睿晴", points: 39, redeemed: 0, attendance: "present", note: "" },
-      { num: 13, name: "許梓晙", points: 44, redeemed: 0, attendance: "present", note: "" },
-      { num: 14, name: "葉御琳", points: 45, redeemed: 0, attendance: "present", note: "" },
-      { num: 15, name: "郭靖希", points: 41, redeemed: 0, attendance: "present", note: "" },
-      { num: 16, name: "林寶", points: 36, redeemed: 0, attendance: "present", note: "" },
-      { num: 17, name: "林宥孜", points: 48, redeemed: 0, attendance: "present", note: "" },
-      { num: 18, name: "林奕謙", points: 31, redeemed: 0, attendance: "present", note: "" },
-      { num: 19, name: "劉綽妍", points: 31, redeemed: 0, attendance: "present", note: "" },
-      { num: 20, name: "李靖祈", points: 38, redeemed: 0, attendance: "present", note: "" },
-      { num: 21, name: "梁晞雅", points: 32, redeemed: 0, attendance: "present", note: "" },
-      { num: 22, name: "梁凱博", points: 35, redeemed: 0, attendance: "present", note: "" },
-      { num: 23, name: "梁珼怡", points: 40, redeemed: 0, attendance: "present", note: "" },
-      { num: 24, name: "梁禮昭", points: 35, redeemed: 0, attendance: "present", note: "" },
-      { num: 25, name: "梁祐喬", points: 39, redeemed: 0, attendance: "present", note: "" },
-      { num: 26, name: "李宗睿", points: 40, redeemed: 0, attendance: "present", note: "" },
-      { num: 27, name: "李雨桐", points: 42, redeemed: 0, attendance: "present", note: "" },
-      { num: 28, name: "廖珞謙", points: 32, redeemed: 0, attendance: "present", note: "" },
-      { num: 29, name: "劉朋朋", points: 43, redeemed: 0, attendance: "present", note: "" },
-      { num: 30, name: "邱添", points: 35, redeemed: 0, attendance: "present", note: "" },
-      { num: 31, name: "蕭沛楠", points: 48, redeemed: 0, attendance: "present", note: "" },
-      { num: 32, name: "曾憲熙", points: 46, redeemed: 0, attendance: "present", note: "" },
-      { num: 33, name: "謝明曦", points: 38, redeemed: 0, attendance: "present", note: "" },
-      { num: 34, name: "文思穎", points: 45, redeemed: 0, attendance: "present", note: "" },
-      { num: 35, name: "黃靖恩", points: 42, redeemed: 0, attendance: "present", note: "" },
-      { num: 36, name: "黃正然", points: 34, redeemed: 0, attendance: "present", note: "" },
-      { num: 37, name: "王嘉昕", points: 44, redeemed: 0, attendance: "present", note: "" },
-      { num: 38, name: "黃煒晉", points: 48, redeemed: 0, attendance: "present", note: "" },
-      { num: 39, name: "黃宇芊", points: 52, redeemed: 0, attendance: "present", note: "" },
-      { num: 40, name: "吳凱峰", points: 50, redeemed: 0, attendance: "present", note: "" },
-      { num: 41, name: "張晨宇", points: 42, redeemed: 0, attendance: "present", note: "" }
+      { id: 1, num: '01', name: '陳柏立', points: 46, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 2, num: '02', name: '陳弘量', points: 41, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 3, num: '03', name: '陳弈之', points: 34, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 4, num: '04', name: '鄭芊楠', points: 43, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 5, num: '05', name: '張可宜', points: 45, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 6, num: '06', name: '張素文', points: 46, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 7, num: '07', name: '周景謙', points: 63, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 8, num: '08', name: '周葆妍', points: 49, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 9, num: '09', name: '徐歌', points: 42, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 10, num: '10', name: '鍾允陶', points: 65, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 11, num: '11', name: '鍾曜駿', points: 43, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 12, num: '12', name: '方睿晴', points: 42, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 13, num: '13', name: '許梓晙', points: 47, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 14, num: '14', name: '葉御琳', points: 50, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 15, num: '15', name: '郭靖希', points: 44, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 16, num: '16', name: '林寶', points: 40, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 17, num: '17', name: '林宥孜', points: 52, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 18, num: '18', name: '林奕謙', points: 34, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 19, num: '19', name: '劉綽妍', points: 35, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 20, num: '20', name: '李靖祈', points: 45, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 21, num: '21', name: '梁晞雅', points: 33, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 22, num: '22', name: '梁凱博', points: 39, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 23, num: '23', name: '梁珼怡', points: 47, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 24, num: '24', name: '梁禮昭', points: 43, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 25, num: '25', name: '梁祐喬', points: 44, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 26, num: '26', name: '李宗睿', points: 45, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 27, num: '27', name: '李雨桐', points: 47, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 28, num: '28', name: '廖珞謙', points: 37, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 29, num: '29', name: '劉朋朋', points: 48, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 30, num: '30', name: '邱添', points: 40, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 31, num: '31', name: '蕭沛楠', points: 58, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 32, num: '32', name: '曾憲熙', points: 51, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 33, num: '33', name: '謝明曦', points: 43, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 34, num: '34', name: '文思穎', points: 51, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 35, num: '35', name: '黃靖恩', points: 46, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 36, num: '36', name: '黃正然', points: 40, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 37, num: '37', name: '王嘉昕', points: 52, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 38, num: '38', name: '黃煒晉', points: 62, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 39, num: '39', name: '黃宇芊', points: 65, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 40, num: '40', name: '吳凱峰', points: 59, redeemedCount: 0, attendance: 'present', recess: false, note: '' },
+      { id: 41, num: '41', name: '張晨宇', points: 51, redeemedCount: 0, attendance: 'present', recess: false, note: '' }
     ];
 
-    // Global State
-    const DATA_VERSION = '2026-11-24-v1657';
+    const DATA_VERSION = '2026-12-07-v1905';
     const STORAGE_KEYS = {
-      STUDENTS: '2b_class_students_v1657',
+      STUDENTS: '2b_class_students_v1905',
       VERSION: '2b_class_data_version',
       API_KEY: '2b_gemini_api_key',
-      ROOM_ID: '2b_sync_room_id',
-      FIREBASE_CFG: '2b_custom_firebase_cfg'
+      GH_SYNC: '2b_github_sync_cfg',
+      LAST_UPDATED: '2b_last_updated_ts'
     };
 
-    function safeStorageGet(key) {
-      try {
-        return window.localStorage ? window.localStorage.getItem(key) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function safeStorageSet(key, value) {
-      try {
-        if (window.localStorage) {
-          window.localStorage.setItem(key, value);
-        }
-      } catch (e) {}
-    }
-
     let studentsData = [];
+    let currentEditingStudentId = null;
     let isMultiSelectMode = false;
-    let selectedSet = new Set();
-    let currentStudentNum = null;
-    let currentAiImageBase64 = null;
-    let currentAiResults = [];
-    let currentAiUnclearList = [];
+    let selectedStudentIds = new Set();
+    let filterRecessOnly = false;
+    let batchTargetMode = 'all';
     let savedGeminiApiKey = '';
-
-    // Firebase Cloud Sync State
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'class-2b-scoring-app';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let syncRoomId = '2B-CLASS-MAIN';
-    let activeFirebaseConfig = null;
-    let unsubscribeCloud = null;
+    let aiRecognizedItems = [];
+    let currentLotteryWinnerId = null;
 
     // Timer State
     let timerSeconds = 180;
+    let timerInitialSeconds = 180;
     let timerInterval = null;
 
-    // Toast Notification Helper
-    let toastTimeout = null;
-    window.showToast = function(message, isError = false) {
-      const toast = document.getElementById('toast');
-      const toastText = document.getElementById('toast-text');
-      const toastIcon = document.getElementById('toast-icon');
-      if (!toast || !toastText) return;
+    // GitHub Sync State
+    let ghConfig = { owner: 'chricengo', repo: '26272B', token: '', path: 'class_2b_data.json' };
+    let ghFileSha = null;
+    let ghPollInterval = null;
+    let isGhPushing = false;
+    let pendingGhPush = false;
+    let localLastUpdated = 0;
 
-      toastText.textContent = message;
-      if (toastIcon) {
-        toastIcon.className = isError
-          ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
-          : 'fa-solid fa-circle-check text-emerald-400 text-lg';
-      }
-
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2800);
-    };
-
-    // Web Audio Synthesizer
-    let audioCtx = null;
-    function playSound(type) {
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-
-        if (type === 'add') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(523.25, now); // C5
-          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
-          osc.start(now);
-          osc.stop(now + 0.35);
-        } else if (type === 'sub') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(300, now);
-          osc.frequency.linearRampToValueAtTime(150, now + 0.2);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        } else if (type === 'win') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(554.37, now + 0.1);
-          osc.frequency.setValueAtTime(659.25, now + 0.2);
-          osc.frequency.setValueAtTime(880, now + 0.3);
-          gain.gain.setValueAtTime(0.4, now);
-          gain.gain.linearRampToValueAtTime(0.01, now + 0.5);
-          osc.start(now);
-          osc.stop(now + 0.5);
-        }
-      } catch (e) {}
+    // Safe LocalStorage Helpers
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
     }
 
-    // ClassDojo SVG Procedural Monster Avatar Generator
-    function generateMonsterSVG(seedNum, size = 64) {
-      const colors = ['#f87171', '#fb923c', '#fbbf24', '#4ade80', '#34d399', '#38bdf8', '#818cf8', '#c084fc', '#f472b6'];
-      const eyeCounts = [1, 2, 3];
-      const color = colors[(seedNum * 7) % colors.length];
-      const eyeCount = eyeCounts[seedNum % eyeCounts.length];
+    // Procedural ClassDojo Monster SVG Generator
+    function getMonsterSvg(seed) {
+      const palettes = [
+        ['#a855f7', '#7e22ce'], // Purple
+        ['#38bdf8', '#0284c7'], // Sky Blue
+        ['#4ade80', '#16a34a'], // Green
+        ['#fb923c', '#ea580c'], // Orange
+        ['#f472b6', '#db2777'], // Pink
+        ['#818cf8', '#4f46e5'], // Indigo
+        ['#facc15', '#ca8a04'], // Yellow
+        ['#f87171', '#dc2626']  // Coral Red
+      ];
+      const [bodyColor, darkColor] = palettes[seed % palettes.length];
+      const eyeType = seed % 3; // 0: 2 eyes, 1: 3 eyes, 2: 1 cyclops eye
 
-      let eyesSVG = '';
-      if (eyeCount === 1) {
-        eyesSVG = `
-          <circle cx="50" cy="42" r="14" fill="white" />
-          <circle cx="50" cy="42" r="6" fill="#0f172a" />
-          <circle cx="52" cy="40" r="2.5" fill="white" />
+      let eyesSvg = '';
+      if (eyeType === 0) {
+        eyesSvg = `
+          <circle cx="38" cy="44" r="7.5" fill="white"/>
+          <circle cx="39" cy="44" r="3.5" fill="#1e293b"/>
+          <circle cx="62" cy="44" r="7.5" fill="white"/>
+          <circle cx="61" cy="44" r="3.5" fill="#1e293b"/>
         `;
-      } else if (eyeCount === 2) {
-        eyesSVG = `
-          <circle cx="38" cy="42" r="11" fill="white" />
-          <circle cx="38" cy="42" r="5" fill="#0f172a" />
-          <circle cx="40" cy="40" r="2" fill="white" />
-          <circle cx="62" cy="42" r="11" fill="white" />
-          <circle cx="62" cy="42" r="5" fill="#0f172a" />
-          <circle cx="64" cy="40" r="2" fill="white" />
+      } else if (eyeType === 1) {
+        eyesSvg = `
+          <circle cx="32" cy="44" r="6" fill="white"/><circle cx="32" cy="44" r="2.8" fill="#1e293b"/>
+          <circle cx="50" cy="41" r="6.5" fill="white"/><circle cx="50" cy="41" r="3" fill="#1e293b"/>
+          <circle cx="68" cy="44" r="6" fill="white"/><circle cx="68" cy="44" r="2.8" fill="#1e293b"/>
         `;
       } else {
-        eyesSVG = `
-          <circle cx="32" cy="45" r="9" fill="white" />
-          <circle cx="32" cy="45" r="4" fill="#0f172a" />
-          <circle cx="50" cy="38" r="10" fill="white" />
-          <circle cx="50" cy="38" r="4.5" fill="#0f172a" />
-          <circle cx="68" cy="45" r="9" fill="white" />
-          <circle cx="68" cy="45" r="4" fill="#0f172a" />
+        eyesSvg = `
+          <circle cx="50" cy="43" r="11" fill="white"/>
+          <circle cx="50" cy="43" r="5" fill="#1e293b"/>
+          <circle cx="52" cy="41" r="1.8" fill="white"/>
         `;
       }
 
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xs">
           <!-- Horns / Ears -->
-          <path d="M 28 32 Q 15 15 35 24 Z" fill="${color}" opacity="0.8" />
-          <path d="M 72 32 Q 85 15 65 24 Z" fill="${color}" opacity="0.8" />
-          <!-- Body Shape -->
-          <rect x="20" y="24" width="60" height="62" rx="28" fill="${color}" />
-          <!-- Belly -->
-          <ellipse cx="50" cy="68" rx="20" ry="14" fill="white" opacity="0.3" />
+          <polygon points="24,32 16,14 36,24" fill="${darkColor}"/>
+          <polygon points="76,32 84,14 64,24" fill="${darkColor}"/>
+          <!-- Body -->
+          <rect x="20" y="22" width="60" height="62" rx="28" fill="${bodyColor}"/>
+          <!-- Belly highlight -->
+          <ellipse cx="50" cy="66" rx="18" ry="12" fill="white" fill-opacity="0.2"/>
           <!-- Eyes -->
-          ${eyesSVG}
-          <!-- Mouth -->
-          <path d="M 40 64 Q 50 72 60 64" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
-          <!-- Teeth -->
-          <polygon points="46,64 48,68 50,64" fill="white" />
+          ${eyesSvg}
+          <!-- Smile & Tooth -->
+          <path d="M 38 62 Q 50 72 62 62" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <polygon points="44,64 48,64 46,69" fill="white"/>
         </svg>
       `;
     }
 
-    // Modal Global Handlers
-    window.openModal = function(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove('hidden');
-        if (id === 'summaryModal') renderSummary();
-        if (id === 'recessModal') renderRecessList();
-        if (id === 'groupModal') generateRandomGroups();
+    // Web Audio Sound Synthesizer
+    function playTone(freq = 520, type = 'sine', duration = 0.12) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // Toast Notification
+    let toastTimer = null;
+    window.showToast = function(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+
+      icon.textContent = isError ? '⚠️' : '✅';
+      text.textContent = msg;
+      banner.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-xl flex items-center gap-2 max-w-[90vw] ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      banner.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    };
+
+    // Modal Controllers
+    window.openModal = function(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (modalId === 'leaderboardModal') renderLeaderboard();
+      if (modalId === 'groupModal' && document.getElementById('groupsResultContainer').innerHTML === '') {
+        generateRandomGroups();
       }
     };
 
-    window.closeModal = function(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.add('hidden');
+    window.closeModal = function(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('hidden');
+    };
+
+    // Render Student Cards
+    function renderStudentsGrid(query = '') {
+      const grid = document.getElementById('studentsGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      if (!grid) return;
+
+      const q = query.trim().toLowerCase();
+      const filtered = studentsData.filter(s => {
+        if (filterRecessOnly && !s.recess) return false;
+        if (!q) return true;
+        return s.num.includes(q) || s.name.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+      if (emptyState) emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(student => {
+        const progress = ((student.points % 30) + 30) % 30;
+        const pct = Math.round((progress / 30) * 100);
+        const redeemed = Number(student.redeemedCount) || 0;
+        const totalEarnedGifts = Math.floor(Math.max(0, student.points) / 30);
+        const giftCount = Math.max(0, totalEarnedGifts - redeemed);
+        const isSelected = selectedStudentIds.has(student.id);
+
+        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">正常</span>`;
+        if (student.attendance === 'late') {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">遲到</span>`;
+        } else if (student.attendance === 'absent') {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">缺席</span>`;
+        }
+
+        return `
+          <div onclick="handleCardClick(${student.id})"
+               class="student-card ${isSelected ? 'selected' : ''} bg-white rounded-3xl border ${student.recess ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/90'} p-3 shadow-xs cursor-pointer flex flex-col justify-between relative">
+            <!-- Top Row -->
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-slate-400">#${student.num}</span>
+              <div class="flex items-center gap-1 flex-wrap justify-end">
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${redeemed > 0 ? 'bg-pink-100 text-pink-700' : 'bg-slate-100 text-slate-400'}">🎁 已換 ${redeemed}</span>
+                ${student.recess ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">留小息</span>' : ''}
+                ${statusBadge}
+              </div>
+            </div>
+
+            <!-- Avatar & Name -->
+            <div class="my-2 text-center">
+              <div class="w-14 h-14 mx-auto mb-1.5">${getMonsterSvg(student.id)}</div>
+              <div class="font-black text-sm text-slate-800 truncate">${student.name}</div>
+              <div class="mt-0.5 flex items-baseline justify-center gap-1">
+                <span class="text-2xl font-black text-slate-900">${student.points}</span>
+                <span class="text-[11px] font-bold text-slate-400">分</span>
+              </div>
+              ${student.note ? `<div class="mt-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg truncate">📝 ${student.note}</div>` : ''}
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                <span>兌換進度</span>
+                <span>${progress}/30</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="flex items-center gap-1.5 pt-1" onclick="event.stopPropagation()">
+                <button onclick="openStudentDetail(${student.id})" class="flex-1 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-extrabold text-[11px] rounded-xl transition-colors">
+                  ± 加/扣分
+                </button>
+                <button onclick="quickRedeemGift(${student.id})" ${giftCount < 1 ? 'disabled' : ''}
+                        class="px-2.5 py-1.5 bg-pink-500 hover:bg-pink-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-[11px] rounded-xl transition-colors">
+                  🎁 ${giftCount}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderStats() {
+      const totalPts = studentsData.reduce((sum, s) => sum + (Number(s.points) || 0), 0);
+      const totalGifts = studentsData.reduce((sum, s) => sum + (Number(s.redeemedCount) || 0), 0);
+      const recessCount = studentsData.filter(s => s.recess).length;
+
+      const ptsEl = document.getElementById('totalClassPoints');
+      const giftsEl = document.getElementById('totalRedeemedGifts');
+      const recessEl = document.getElementById('recessCountBadge');
+      if (ptsEl) ptsEl.textContent = totalPts;
+      if (giftsEl) giftsEl.textContent = totalGifts;
+      if (recessEl) recessEl.textContent = recessCount;
+    }
+
+    // Card Interaction & Multi-Select
+    window.handleCardClick = function(studentId) {
+      if (isMultiSelectMode) {
+        if (selectedStudentIds.has(studentId)) {
+          selectedStudentIds.delete(studentId);
+        } else {
+          selectedStudentIds.add(studentId);
+        }
+        document.getElementById('selectedCountText').textContent = selectedStudentIds.size;
+        renderStudentsGrid(document.getElementById('searchInput').value);
+      } else {
+        openStudentDetail(studentId);
       }
     };
 
+    window.toggleMultiSelectMode = function() {
+      isMultiSelectMode = !isMultiSelectMode;
+      const btn = document.getElementById('multiSelectBtn');
+      const bar = document.getElementById('multiSelectBar');
+      if (isMultiSelectMode) {
+        btn.classList.add('bg-indigo-600', 'text-white');
+        btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+        bar.classList.remove('hidden');
+      } else {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('bg-indigo-50', 'text-indigo-700');
+        bar.classList.add('hidden');
+        selectedStudentIds.clear();
+      }
+      document.getElementById('selectedCountText').textContent = selectedStudentIds.size;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+    };
+
+    window.selectAllVisible = function() {
+      studentsData.forEach(s => selectedStudentIds.add(s.id));
+      document.getElementById('selectedCountText').textContent = selectedStudentIds.size;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+    };
+
+    window.clearSelection = function() {
+      selectedStudentIds.clear();
+      document.getElementById('selectedCountText').textContent = 0;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+    };
+
+    window.handleSearch = function(val) {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      renderStudentsGrid(val);
+    };
+
+    window.clearSearch = function() {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      filterRecessOnly = false;
+      const recessBtn = document.getElementById('filterRecessBtn');
+      if (recessBtn) {
+        recessBtn.classList.remove('bg-rose-600', 'text-white');
+        recessBtn.classList.add('bg-rose-50', 'text-rose-700');
+      }
+      handleSearch('');
+    };
+
+    window.toggleRecessFilter = function() {
+      filterRecessOnly = !filterRecessOnly;
+      const btn = document.getElementById('filterRecessBtn');
+      if (filterRecessOnly) {
+        btn.classList.add('bg-rose-600', 'text-white');
+        btn.classList.remove('bg-rose-50', 'text-rose-700');
+      } else {
+        btn.classList.remove('bg-rose-600', 'text-white');
+        btn.classList.add('bg-rose-50', 'text-rose-700');
+      }
+      renderStudentsGrid(document.getElementById('searchInput').value);
+    };
+
+    // Individual Student Modal Actions
+    window.openStudentDetail = function(studentId) {
+      currentEditingStudentId = studentId;
+      const s = studentsData.find(x => x.id === studentId);
+      if (!s) return;
+
+      document.getElementById('modalStudentAvatar').innerHTML = getMonsterSvg(s.id);
+      document.getElementById('modalStudentNum').textContent = `#${s.num}`;
+      document.getElementById('modalStudentName').textContent = s.name;
+      refreshStudentModalNumbers(s);
+      document.getElementById('modalAttendanceSelect').value = s.attendance || 'present';
+      document.getElementById('modalRecessCheckbox').checked = !!s.recess;
+      document.getElementById('modalNoteInput').value = s.note || '';
+      document.getElementById('customPointDelta').value = '';
+
+      openModal('studentModal');
+    };
+
+    function refreshStudentModalNumbers(s) {
+      document.getElementById('modalStudentPoints').textContent = s.points;
+      const redeemed = Number(s.redeemedCount) || 0;
+      const totalEarned = Math.floor(Math.max(0, s.points) / 30);
+      const avail = Math.max(0, totalEarned - redeemed);
+      document.getElementById('modalStudentAvailableGifts').textContent = avail;
+      document.getElementById('modalStudentRedeemed').textContent = redeemed;
+      const redeemBtn = document.getElementById('modalRedeemBtn');
+      if (redeemBtn) redeemBtn.disabled = avail < 1;
+    }
+
+    window.adjustCurrentStudentPoints = function(delta) {
+      const s = studentsData.find(x => x.id === currentEditingStudentId);
+      if (!s) return;
+      s.points = Math.max(0, s.points + delta);
+      playTone(delta > 0 ? 640 : 320, 'triangle', 0.14);
+      refreshStudentModalNumbers(s);
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`${s.name} ${delta > 0 ? '+' + delta : delta} 分 (目前 ${s.points} 分)`);
+    };
+
+    window.applyCustomStudentDelta = function() {
+      const input = document.getElementById('customPointDelta');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val === 0) {
+        showToast('請輸入有效的加減分數', true);
+        return;
+      }
+      adjustCurrentStudentPoints(val);
+      input.value = '';
+    };
+
+    window.redeemGiftForCurrentStudent = function() {
+      const s = studentsData.find(x => x.id === currentEditingStudentId);
+      if (!s) return;
+      const redeemed = Number(s.redeemedCount) || 0;
+      const avail = Math.floor(Math.max(0, s.points) / 30) - redeemed;
+      if (avail < 1) return;
+      s.redeemedCount = redeemed + 1;
+      playTone(780, 'sine', 0.25);
+      refreshStudentModalNumbers(s);
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`🎁 ${s.name} 已登記兌換 1 份禮物（不扣總分，累計已換 ${s.redeemedCount} 份）！`);
+    };
+
+    window.quickRedeemGift = function(studentId) {
+      const s = studentsData.find(x => x.id === studentId);
+      if (!s) return;
+      const redeemed = Number(s.redeemedCount) || 0;
+      const avail = Math.floor(Math.max(0, s.points) / 30) - redeemed;
+      if (avail < 1) return;
+      s.redeemedCount = redeemed + 1;
+      playTone(780, 'sine', 0.25);
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`🎁 ${s.name} 已登記兌換 1 份禮物（不扣總分，累計已換 ${s.redeemedCount} 份）！`);
+    };
+
+    window.updateStudentAttendance = function(status) {
+      const s = studentsData.find(x => x.id === currentEditingStudentId);
+      if (!s) return;
+      s.attendance = status;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`已更新 ${s.name} 考勤狀態`);
+    };
+
+    window.toggleStudentRecess = function(checked) {
+      const s = studentsData.find(x => x.id === currentEditingStudentId);
+      if (!s) return;
+      s.recess = checked;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(checked ? `🚨 已標記 ${s.name} 留小息` : `已取消 ${s.name} 留小息`);
+    };
+
+    window.saveStudentNote = function() {
+      const s = studentsData.find(x => x.id === currentEditingStudentId);
+      if (!s) return;
+      s.note = document.getElementById('modalNoteInput').value.trim();
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`已儲存 ${s.name} 的教師備註`);
+    };
+
+    // Batch Modal Actions
+    window.openBatchModal = function(mode) {
+      batchTargetMode = mode;
+      const titleEl = document.getElementById('batchModalTitle');
+      const subEl = document.getElementById('batchModalSubtitle');
+      if (mode === 'selected') {
+        if (selectedStudentIds.size === 0) {
+          showToast('請先勾選至少一位學生', true);
+          return;
+        }
+        titleEl.textContent = `☑️ 已選 ${selectedStudentIds.size} 位學生加/扣分`;
+        subEl.textContent = '分數將套用至目前選取的學生';
+      } else {
+        titleEl.textContent = '🌟 全班統一加/扣分';
+        subEl.textContent = '將套用至全班所有學生 (缺席學生自動跳過)';
+      }
+      openModal('batchModal');
+    };
+
+    window.applyBatchPoints = function(delta) {
+      let count = 0;
+      studentsData.forEach(s => {
+        if (batchTargetMode === 'selected') {
+          if (selectedStudentIds.has(s.id)) {
+            s.points = Math.max(0, s.points + delta);
+            count++;
+          }
+        } else {
+          if (s.attendance !== 'absent') {
+            s.points = Math.max(0, s.points + delta);
+            count++;
+          }
+        }
+      });
+      playTone(delta > 0 ? 660 : 300, 'triangle', 0.18);
+      closeModal('batchModal');
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`已為 ${count} 位學生 ${delta > 0 ? '+' + delta : delta} 分！`);
+    };
+
+    // ==================== GEMINI 3.8 FLASH AI SCANNER ====================
+    window.saveGeminiApiKey = function(val) {
+      savedGeminiApiKey = val.trim();
+      safeStorageSet(STORAGE_KEYS.API_KEY, savedGeminiApiKey);
+      showToast('已儲存 Gemini API Key');
+    };
+
+    function populateManualSeatDropdown() {
+      const sel = document.getElementById('manualSeatSelect');
+      if (!sel) return;
+      sel.innerHTML = INITIAL_STUDENTS.map(s => `<option value="${s.num}">#${s.num} ${s.name}</option>`).join('');
+    }
+
+    window.handleAiImageUpload = function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const dataUrl = e.target.result;
+        const previewBox = document.getElementById('aiPreviewContainer');
+        const previewImg = document.getElementById('aiPreviewImg');
+        previewImg.src = dataUrl;
+        previewBox.classList.remove('hidden');
+
+        await processWhiteboardImage(dataUrl);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    async function processWhiteboardImage(dataUrl) {
+      const apiKey = (document.getElementById('userApiKey').value || savedGeminiApiKey || '').trim();
+      if (!apiKey) {
+        showToast('請先輸入 Gemini API Key！', true);
+        return;
+      }
+
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const unclearBox = document.getElementById('aiUnclearBox');
+      loadingBox.classList.remove('hidden');
+      unclearBox.classList.add('hidden');
+
+      const base64Data = dataUrl.split(',')[1];
+      const mimeType = dataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+
+      const promptText = `你是一位香港小學 2B 班的老師助手。請仔細辨識圖片中黑板或工作紙上手寫的「學生座號 (1至41)」與對應的「加減分數」。
+規則：
+1. 若座號旁邊沒有寫明確分數，預設為 +1 分；若有寫 +2、-1 或正字/剔號，請換算成正確整數。
+2. 嚴格要求：如果某個座號字跡模糊、潦草或無法百分百確定是哪個數字，絕對不要猜測，請將它放入 "unclearItems" 陣列中並說明原因。
+3. 請只回傳純 JSON 格式，不要包含 markdown 標記，格式如下：
+{
+  "recognized": [
+    { "seat": "01", "delta": 1 },
+    { "seat": "15", "delta": 2 }
+  ],
+  "unclearItems": [
+    "右上角有一個數字模糊，疑似 12 或 17"
+  ]
+}`;
+
+      const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+      let parsedResult = null;
+
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inlineData: { mimeType, data: base64Data } }
+                ]
+              }],
+              generationConfig: { temperature: 0.1 }
+            })
+          });
+
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          parsedResult = JSON.parse(cleaned);
+          if (parsedResult) break;
+        } catch (err) {
+          console.warn(`Model ${model} attempt failed:`, err);
+        }
+      }
+
+      loadingBox.classList.add('hidden');
+
+      if (!parsedResult) {
+        showToast('AI 辨識失敗，請檢查 API Key 或網路連線', true);
+        return;
+      }
+
+      if (Array.isArray(parsedResult.recognized)) {
+        parsedResult.recognized.forEach(item => {
+          const padSeat = String(item.seat).padStart(2, '0');
+          const student = studentsData.find(s => s.num === padSeat);
+          if (student) {
+            aiRecognizedItems.push({
+              uid: Date.now() + Math.random(),
+              seat: padSeat,
+              name: student.name,
+              delta: parseInt(item.delta, 10) || 1
+            });
+          }
+        });
+      }
+
+      if (Array.isArray(parsedResult.unclearItems) && parsedResult.unclearItems.length > 0) {
+        unclearBox.classList.remove('hidden');
+        document.getElementById('aiUnclearList').innerHTML = parsedResult.unclearItems.map(txt => `<li>${txt}</li>`).join('');
+      }
+
+      renderAiResultsList();
+      showToast(`AI 辨識完成！請確認或修改以下分數`);
+    }
+
+    function renderAiResultsList() {
+      const listEl = document.getElementById('aiResultsList');
+      const countEl = document.getElementById('aiRecognizedCount');
+      const applyBtn = document.getElementById('confirmAiApplyBtn');
+
+      countEl.textContent = aiRecognizedItems.length;
+      applyBtn.disabled = aiRecognizedItems.length === 0;
+
+      if (aiRecognizedItems.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400 font-bold">目前沒有待確認的計分項目</div>`;
+        return;
+      }
+
+      listEl.innerHTML = aiRecognizedItems.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 p-2.5 rounded-2xl shadow-2xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 bg-violet-100 text-violet-800 font-black text-xs rounded-lg">#${item.seat}</span>
+            <span class="font-extrabold text-xs text-slate-800">${item.name}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" value="${item.delta}" onchange="updateAiItemDelta(${idx}, this.value)"
+                   class="w-16 px-2 py-1 bg-slate-50 border border-slate-300 rounded-xl text-xs font-black text-center ${item.delta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+            <span class="text-[11px] font-bold text-slate-400">分</span>
+            <button onclick="removeAiItem(${idx})" class="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updateAiItemDelta = function(idx, newVal) {
+      const parsed = parseInt(newVal, 10);
+      if (!isNaN(parsed) && aiRecognizedItems[idx]) {
+        aiRecognizedItems[idx].delta = parsed;
+      }
+    };
+
+    window.removeAiItem = function(idx) {
+      aiRecognizedItems.splice(idx, 1);
+      renderAiResultsList();
+    };
+
+    window.clearAiResults = function() {
+      aiRecognizedItems = [];
+      document.getElementById('aiUnclearBox').classList.add('hidden');
+      renderAiResultsList();
+    };
+
+    window.addManualAiItem = function() {
+      const seat = document.getElementById('manualSeatSelect').value;
+      const delta = parseInt(document.getElementById('manualDeltaInput').value, 10) || 1;
+      const student = studentsData.find(s => s.num === seat);
+      if (!student) return;
+      aiRecognizedItems.push({
+        uid: Date.now() + Math.random(),
+        seat: student.num,
+        name: student.name,
+        delta
+      });
+      renderAiResultsList();
+      showToast(`已加入 #${student.num} ${student.name} (${delta >= 0 ? '+' + delta : delta} 分)`);
+    };
+
+    window.applyAiScanResults = function() {
+      if (aiRecognizedItems.length === 0) return;
+      let updatedCount = 0;
+      aiRecognizedItems.forEach(item => {
+        const s = studentsData.find(st => st.num === item.seat);
+        if (s) {
+          s.points = Math.max(0, s.points + item.delta);
+          updatedCount++;
+        }
+      });
+      aiRecognizedItems = [];
+      renderAiResultsList();
+      closeModal('aiScannerModal');
+      playTone(720, 'triangle', 0.2);
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`🎉 已成功更新 ${updatedCount} 位學生的分數！`);
+    };
+
+    // ==================== LEADERBOARD, LOTTERY, TIMER, GROUPS ====================
+    function renderLeaderboard() {
+      const sorted = [...studentsData].sort((a, b) => b.points - a.points);
+      const container = document.getElementById('leaderboardContent');
+      container.innerHTML = sorted.map((s, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-2xl ${idx < 3 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 text-center font-black text-xs">${medal}</span>
+              <span class="text-xs font-bold text-slate-400">#${s.num}</span>
+              <span class="text-xs font-extrabold text-slate-800">${s.name}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-pink-600">🎁 已換 ${s.redeemedCount || 0}</span>
+              <span class="px-2.5 py-1 bg-white rounded-xl font-black text-xs text-teal-700 border border-slate-200">${s.points} 分</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.startLotteryDraw = function() {
+      const excludeAbsent = document.getElementById('lotteryExcludeAbsent').checked;
+      const pool = studentsData.filter(s => !excludeAbsent || s.attendance !== 'absent');
+      if (pool.length === 0) return;
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        const rand = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById('lotteryAvatar').innerHTML = getMonsterSvg(rand.id);
+        document.getElementById('lotteryNum').textContent = `#${rand.num}`;
+        document.getElementById('lotteryName').textContent = rand.name;
+        playTone(400 + ticks * 25, 'sine', 0.05);
+        ticks++;
+        if (ticks >= 15) {
+          clearInterval(interval);
+          currentLotteryWinnerId = rand.id;
+          document.getElementById('lotteryBonusBtn').classList.remove('hidden');
+          playTone(880, 'triangle', 0.25);
+        }
+      }, 70);
+    };
+
+    window.rewardLotteryWinner = function() {
+      if (!currentLotteryWinnerId) return;
+      const s = studentsData.find(x => x.id === currentLotteryWinnerId);
+      if (!s) return;
+      s.points += 1;
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast(`🎉 已為幸運兒 ${s.name} +1 分！`);
+    };
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    window.setTimerSeconds = function(sec) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerToggleBtn').textContent = '開始';
+      }
+      timerSeconds = sec;
+      timerInitialSeconds = sec;
+      updateTimerDisplay();
+    };
+
+    window.toggleTimer = function() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '繼續';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = timerInitialSeconds;
+        btn.textContent = '暫停';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerDisplay();
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = '開始';
+            playTone(880, 'square', 0.5);
+            showToast('⏰ 時間到！');
+          }
+        }, 1000);
+      }
+    };
+
+    window.resetTimer = function() {
+      setTimerSeconds(timerInitialSeconds);
+    };
+
+    window.generateRandomGroups = function() {
+      const numGroups = parseInt(document.getElementById('groupCountSelect').value, 10) || 6;
+      const shuffled = [...studentsData].sort(() => Math.random() - 0.5);
+      const groups = Array.from({ length: numGroups }, () => []);
+      shuffled.forEach((s, idx) => {
+        groups[idx % numGroups].push(s);
+      });
+
+      document.getElementById('groupsResultContainer').innerHTML = groups.map((members, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="text-xs font-black text-emerald-700 mb-2">第 ${i + 1} 組 (${members.length} 人)</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${members.map(m => `<span class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-bold">#${m.num} ${m.name}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    };
+
+    // Backup & Reset
+    window.exportBackupJson = function() {
+      const dataStr = JSON.stringify(studentsData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2B_scores_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出班級分數備份檔');
+    };
+
+    window.executeSystemReset = function() {
+      studentsData = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+      closeModal('resetConfirmModal');
+      renderStudentsGrid(document.getElementById('searchInput').value);
+      saveState();
+      showToast('已重置為最新預設分數 (1,905 分)！');
+    };
+
+    // ==================== GITHUB REPO DIRECT SYNC ENGINE ====================
     function updateSyncStatusUI(state, message) {
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-label');
@@ -883,128 +1445,246 @@
 
       if (state === 'connected') {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        label.textContent = `已同步 (${syncRoomId})`;
+        label.textContent = 'GitHub 已同步';
         if (modalStatus) {
-          modalStatus.textContent = message || '已連線至雲端即時同步';
+          modalStatus.textContent = message || '已連線至 GitHub 即時同步';
           modalStatus.className = 'font-extrabold text-emerald-600';
+        }
+      } else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-300 animate-ping';
+        label.textContent = '同步中...';
+        if (modalStatus) {
+          modalStatus.textContent = message || '正在與 GitHub 同步資料...';
+          modalStatus.className = 'font-extrabold text-cyan-600';
         }
       } else if (state === 'offline') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-300';
-        label.textContent = '本機模式 (點擊設定同步)';
+        label.textContent = '本機模式 (點擊設定 GitHub 同步)';
         if (modalStatus) {
-          modalStatus.textContent = message || '尚未設定雲端資料庫';
+          modalStatus.textContent = message || '尚未設定 GitHub Token';
           modalStatus.className = 'font-extrabold text-amber-600';
         }
       } else if (state === 'error') {
         dot.className = 'w-2 h-2 rounded-full bg-rose-400';
         label.textContent = '同步異常';
         if (modalStatus) {
-          modalStatus.textContent = message || '雲端同步發生錯誤';
+          modalStatus.textContent = message || 'GitHub 同步發生錯誤';
           modalStatus.className = 'font-extrabold text-rose-600';
         }
       }
     }
 
-    // Initialize Firebase Auth & Real-Time Firestore Subscription
-    async function initCloudSync(firebaseConfig) {
-      try {
-        activeFirebaseConfig = firebaseConfig;
-        safeStorageSet(STORAGE_KEYS.FIREBASE_CFG, JSON.stringify(firebaseConfig));
-
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        subscribeToSyncRoom();
-      } catch (err) {
-        console.error('Firebase init failed:', err);
-        updateSyncStatusUI('error', '雲端驗證失敗，請檢查設定');
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binString += String.fromCharCode(bytes[i]);
       }
+      return btoa(binString);
     }
 
-    function subscribeToSyncRoom() {
-      if (!db || !currentUser) return;
-      if (unsubscribeCloud) {
-        unsubscribeCloud();
-        unsubscribeCloud = null;
+    function base64ToUtf8(b64) {
+      const binString = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(binString.length);
+      for (let i = 0; i < binString.length; i++) {
+        bytes[i] = binString.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function startGitHubAutoSync() {
+      if (ghPollInterval) clearInterval(ghPollInterval);
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) return;
+
+      pullFromGitHub(false);
+      ghPollInterval = setInterval(() => {
+        if (!document.hidden && !isGhPushing) {
+          pullFromGitHub(false);
+        }
+      }, 12000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && ghConfig.token && !isGhPushing) {
+        pullFromGitHub(false);
+      }
+    });
+
+    window.saveAndConnectGitHubSync = async function() {
+      const owner = document.getElementById('ghOwnerInput').value.trim();
+      const repo = document.getElementById('ghRepoInput').value.trim();
+      const token = document.getElementById('ghTokenInput').value.trim();
+
+      if (!owner || !repo || !token) {
+        showToast('請完整填寫 GitHub 帳號、倉庫名稱與 Token', true);
+        return;
       }
 
-      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'class_scores', syncRoomId);
+      ghConfig = { owner, repo, token, path: 'class_2b_data.json' };
+      ghFileSha = null;
+      safeStorageSet(STORAGE_KEYS.GH_SYNC, JSON.stringify(ghConfig));
+      startGitHubAutoSync();
+      showToast('已儲存 GitHub 設定，正在連線同步...');
+    };
 
-      unsubscribeCloud = onSnapshot(docRef, (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          if (data.version === DATA_VERSION && Array.isArray(data.students) && data.students.length > 0) {
-            studentsData = data.students;
+    window.pullFromGitHub = async function(manualTrigger = false) {
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) return;
+      if (isGhPushing) return;
+      if (manualTrigger) updateSyncStatusUI('syncing', '正在從 GitHub 讀取最新分數...');
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?t=${Date.now()}`;
+      try {
+        const res = await fetch(apiUrl, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+
+        if (res.status === 404) {
+          await pushToGitHub(0);
+          if (manualTrigger) showToast('已在 GitHub 建立分數資料庫並完成同步！');
+          return;
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          if (res.status === 401 || res.status === 403) {
+            updateSyncStatusUI('error', `GitHub 權限錯誤 (${res.status}): 請確認 Token 有效且具備 repo 權限`);
+          } else {
+            updateSyncStatusUI('error', `GitHub 讀取失敗 (${res.status}): ${errData.message || '請稍後再試'}`);
+          }
+          if (manualTrigger) showToast('GitHub 連線失敗，請檢查 Token 是否有效', true);
+          return;
+        }
+
+        const fileObj = await res.json();
+        ghFileSha = fileObj.sha;
+        const decodedJson = JSON.parse(base64ToUtf8(fileObj.content));
+
+        if (decodedJson && Array.isArray(decodedJson.students) && decodedJson.students.length === INITIAL_STUDENTS.length) {
+          const remoteUpdated = Number(decodedJson.updatedAt) || 0;
+          if (remoteUpdated > localLastUpdated || manualTrigger) {
+            studentsData = decodedJson.students;
+            localLastUpdated = remoteUpdated || Date.now();
             safeStorageSet(STORAGE_KEYS.STUDENTS, JSON.stringify(studentsData));
             safeStorageSet(STORAGE_KEYS.VERSION, DATA_VERSION);
-            renderStudentsGrid(document.getElementById('searchInput').value);
+            safeStorageSet(STORAGE_KEYS.LAST_UPDATED, String(localLastUpdated));
+            const searchEl = document.getElementById('searchInput');
+            renderStudentsGrid(searchEl ? searchEl.value : '');
             updateHeaderStats();
-          } else {
-            // Upgrade outdated cloud document to latest baseline scores
-            saveState();
+          } else if (localLastUpdated > remoteUpdated) {
+            await pushToGitHub(0);
           }
-          const timeStr = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('zh-HK') : new Date().toLocaleTimeString('zh-HK');
-          const lastTimeEl = document.getElementById('sync-last-time');
-          if (lastTimeEl) lastTimeEl.textContent = timeStr;
-          updateSyncStatusUI('connected', `已即時同步 (${syncRoomId})`);
-        } else {
-          // Initialize cloud document with latest class scores on first run
-          saveState();
         }
-      }, (error) => {
-        console.error('Firestore snapshot error:', error);
-        updateSyncStatusUI('error', '同步讀取受限，已啟用本機儲存');
-      });
+
+        const timeStr = new Date().toLocaleTimeString('zh-HK');
+        const lastTimeEl = document.getElementById('sync-last-time');
+        if (lastTimeEl) lastTimeEl.textContent = `${timeStr} (GitHub)`;
+        updateSyncStatusUI('connected', `已連接 GitHub (${ghConfig.owner}/${ghConfig.repo})`);
+        if (manualTrigger) showToast('已從 GitHub 同步最新分數！');
+      } catch (err) {
+        console.error('GitHub pull error:', err);
+        updateSyncStatusUI('error', 'GitHub 網路連線異常');
+      }
+    };
+
+    async function pushToGitHub(retryCount = 0) {
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) return;
+      if (isGhPushing && retryCount === 0) {
+        pendingGhPush = true;
+        return;
+      }
+
+      isGhPushing = true;
+      updateSyncStatusUI('syncing', '正在上傳分數至 GitHub...');
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+
+      try {
+        const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          ghFileSha = existing.sha;
+        } else if (checkRes.status === 404) {
+          ghFileSha = null;
+        }
+
+        const payloadContent = JSON.stringify({
+          version: DATA_VERSION,
+          updatedAt: localLastUpdated || Date.now(),
+          students: studentsData
+        }, null, 2);
+
+        const body = {
+          message: `Sync 2B class scores (${new Date().toLocaleString('zh-HK')})`,
+          content: utf8ToBase64(payloadContent)
+        };
+        if (ghFileSha) body.sha = ghFileSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (putRes.status === 409 && retryCount < 2) {
+          ghFileSha = null;
+          await new Promise(r => setTimeout(r, 400));
+          return await pushToGitHub(retryCount + 1);
+        }
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          updateSyncStatusUI('error', `GitHub 上傳失敗 (${putRes.status}): ${errData.message || ''}`);
+          return;
+        }
+
+        const result = await putRes.json();
+        if (result.content && result.content.sha) {
+          ghFileSha = result.content.sha;
+        }
+
+        const timeStr = new Date().toLocaleTimeString('zh-HK');
+        const lastTimeEl = document.getElementById('sync-last-time');
+        if (lastTimeEl) lastTimeEl.textContent = `${timeStr} (GitHub)`;
+        updateSyncStatusUI('connected', `已即時同步至 GitHub (${ghConfig.owner}/${ghConfig.repo})`);
+      } catch (err) {
+        console.error('GitHub push error:', err);
+        updateSyncStatusUI('error', 'GitHub 上傳連線失敗');
+      } finally {
+        isGhPushing = false;
+        if (pendingGhPush) {
+          pendingGhPush = false;
+          pushToGitHub(0);
+        }
+      }
     }
 
-    window.changeSyncRoom = function() {
-      const input = document.getElementById('syncRoomInput');
-      const newRoom = (input ? input.value.trim().toUpperCase() : '') || '2B-CLASS-MAIN';
-      syncRoomId = newRoom;
-      safeStorageSet(STORAGE_KEYS.ROOM_ID, syncRoomId);
-      if (input) input.value = newRoom;
-      subscribeToSyncRoom();
-      showToast(`已切換至同步代碼: ${syncRoomId}`);
-    };
-
-    window.connectCustomFirebase = async function() {
-      const raw = document.getElementById('customFirebaseConfigInput').value.trim();
-      if (!raw) {
-        showToast('請先貼上 Firebase Config JSON', true);
-        return;
-      }
-      try {
-        const parsedConfig = JSON.parse(raw);
-        await initCloudSync(parsedConfig);
-        document.getElementById('external-firebase-box').classList.add('hidden');
-        showToast('雲端資料庫連接成功！');
-      } catch (e) {
-        showToast('JSON 格式不正確，請重新檢查', true);
-      }
-    };
-
     window.forcePushToCloud = async function() {
-      if (!db || !currentUser) {
-        showToast('尚未連接雲端資料庫，目前已儲存於本機', true);
+      if (!ghConfig.token) {
+        showToast('請先在上方填入 GitHub Token 並儲存', true);
         return;
       }
-      await saveState();
-      showToast('已強制將目前分數上傳至雲端！');
+      localLastUpdated = Date.now();
+      safeStorageSet(STORAGE_KEYS.LAST_UPDATED, String(localLastUpdated));
+      await pushToGitHub(0);
+      showToast('已強制將目前分數上傳至 GitHub！');
     };
 
     window.copySyncShareLink = function() {
       const payload = {
-        room: syncRoomId,
-        cfg: activeFirebaseConfig || null
+        gh: ghConfig.token ? ghConfig : null
       };
       const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
       const shareUrl = `${window.location.origin}${window.location.pathname}#sync=${encoded}`;
@@ -1015,7 +1695,7 @@
       tempInput.select();
       try {
         document.execCommand('copy');
-        showToast('已複製跨裝置同步連結！請貼到 iPhone Safari 開啟並加入主畫面');
+        showToast('已複製跨裝置同步連結！請傳送到 iPhone Safari 開啟並「加入主畫面」');
       } catch (e) {
         showToast('複製失敗，請手動複製網址列', true);
       }
@@ -1024,32 +1704,52 @@
 
     window.forceHardRefresh = function() {
       const baseUrl = window.location.origin + window.location.pathname;
-      window.location.replace(`${baseUrl}?v=${Date.now()}`);
+      const hashPart = window.location.hash || '';
+      window.location.replace(`${baseUrl}?v=${Date.now()}${hashPart}`);
     };
 
-    // System Initialization & Storage
+    async function saveState() {
+      localLastUpdated = Date.now();
+      safeStorageSet(STORAGE_KEYS.STUDENTS, JSON.stringify(studentsData));
+      safeStorageSet(STORAGE_KEYS.VERSION, DATA_VERSION);
+      safeStorageSet(STORAGE_KEYS.LAST_UPDATED, String(localLastUpdated));
+      updateHeaderStats();
+
+      if (ghConfig.token) {
+        await pushToGitHub(0);
+      }
+    }
+
+    // Boot Application
     function init() {
-      // 1. Check URL hash for shared cross-device sync config (#sync=...)
-      let hashConfig = null;
+      if (window.location.hostname.endsWith('.github.io')) {
+        ghConfig.owner = window.location.hostname.split('.')[0];
+        const pathSegs = window.location.pathname.split('/').filter(Boolean);
+        if (pathSegs.length > 0) ghConfig.repo = pathSegs[0];
+      }
+
       if (window.location.hash && window.location.hash.startsWith('#sync=')) {
         try {
           const decoded = JSON.parse(decodeURIComponent(atob(window.location.hash.slice(6))));
-          if (decoded.room) {
-            syncRoomId = decoded.room;
-            safeStorageSet(STORAGE_KEYS.ROOM_ID, syncRoomId);
-          }
-          if (decoded.cfg) {
-            hashConfig = decoded.cfg;
-            safeStorageSet(STORAGE_KEYS.FIREBASE_CFG, JSON.stringify(hashConfig));
+          if (decoded.gh && decoded.gh.token) {
+            ghConfig = { ...ghConfig, ...decoded.gh };
+            safeStorageSet(STORAGE_KEYS.GH_SYNC, JSON.stringify(ghConfig));
           }
         } catch (e) {}
       }
 
-      // 2. Restore saved room ID & Gemini API Key
-      const storedRoom = safeStorageGet(STORAGE_KEYS.ROOM_ID);
-      if (storedRoom) syncRoomId = storedRoom;
-      const roomInput = document.getElementById('syncRoomInput');
-      if (roomInput) roomInput.value = syncRoomId;
+      const storedGhRaw = safeStorageGet(STORAGE_KEYS.GH_SYNC);
+      if (storedGhRaw) {
+        try {
+          ghConfig = { ...ghConfig, ...JSON.parse(storedGhRaw) };
+        } catch (e) {}
+      }
+      const ghOwnerEl = document.getElementById('ghOwnerInput');
+      const ghRepoEl = document.getElementById('ghRepoInput');
+      const ghTokenEl = document.getElementById('ghTokenInput');
+      if (ghOwnerEl) ghOwnerEl.value = ghConfig.owner || 'chricengo';
+      if (ghRepoEl) ghRepoEl.value = ghConfig.repo || '26272B';
+      if (ghTokenEl && ghConfig.token) ghTokenEl.value = ghConfig.token;
 
       const storedApiKey = safeStorageGet(STORAGE_KEYS.API_KEY);
       if (storedApiKey) {
@@ -1058,7 +1758,9 @@
         if (keyInput) keyInput.value = storedApiKey;
       }
 
-      // 3. Load students from localStorage if version matches, otherwise upgrade to latest baseline (1657)
+      const storedTs = parseInt(safeStorageGet(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
+      if (!isNaN(storedTs)) localLastUpdated = storedTs;
+
       const storedVersion = safeStorageGet(STORAGE_KEYS.VERSION);
       const storedStudentsRaw = safeStorageGet(STORAGE_KEYS.STUDENTS);
       if (storedVersion === DATA_VERSION && storedStudentsRaw) {
@@ -1082,636 +1784,13 @@
       renderStudentsGrid();
       updateHeaderStats();
 
-      // 4. Connect Cloud Sync (Embedded config > URL hash config > Saved localStorage config)
-      const savedFbRaw = safeStorageGet(STORAGE_KEYS.FIREBASE_CFG);
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const config = JSON.parse(__firebase_config);
-          initCloudSync(config);
-        } catch (e) {
-          updateSyncStatusUI('offline');
-        }
-      } else if (hashConfig) {
-        initCloudSync(hashConfig);
-      } else if (savedFbRaw) {
-        try {
-          const savedCfg = JSON.parse(savedFbRaw);
-          const cfgTextarea = document.getElementById('customFirebaseConfigInput');
-          if (cfgTextarea) cfgTextarea.value = savedFbRaw;
-          initCloudSync(savedCfg);
-        } catch (e) {
-          updateSyncStatusUI('offline');
-        }
+      if (ghConfig.token) {
+        startGitHubAutoSync();
       } else {
-        updateSyncStatusUI('offline', '本機自動儲存中 (點擊設定跨裝置同步)');
-        const extBox = document.getElementById('external-firebase-box');
-        if (extBox) extBox.classList.remove('hidden');
+        updateSyncStatusUI('offline', '點擊設定 GitHub 同步 (iPhone 與電腦共用)');
       }
     }
 
-    async function saveState() {
-      // Always persist locally first so refresh never loses scores on Website or iPhone PWA
-      safeStorageSet(STORAGE_KEYS.STUDENTS, JSON.stringify(studentsData));
-      safeStorageSet(STORAGE_KEYS.VERSION, DATA_VERSION);
-      updateHeaderStats();
-
-      if (!db || !currentUser) return;
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'class_scores', syncRoomId);
-        await setDoc(docRef, {
-          version: DATA_VERSION,
-          students: studentsData,
-          updatedAt: Date.now(),
-          updatedBy: currentUser.uid
-        });
-      } catch (e) {
-        console.error('Failed to sync state to cloud:', e);
-        showToast('已儲存於本機，但雲端同步失敗', true);
-      }
-    }
-
-    function updateHeaderStats() {
-      const totalPts = studentsData.reduce((acc, s) => acc + s.points, 0);
-      const totalGifts = studentsData.reduce((acc, s) => acc + (s.redeemed || 0), 0);
-      const recessCount = studentsData.filter(s => s.attendance === 'recess').length;
-
-      document.getElementById('stat-total-points').textContent = totalPts;
-      document.getElementById('stat-total-gifts').textContent = totalGifts;
-
-      const recessBadge = document.getElementById('stat-recess-badge');
-      const recessCountSpan = document.getElementById('stat-recess-count');
-      if (recessCount > 0) {
-        recessBadge.classList.remove('hidden');
-        recessCountSpan.textContent = recessCount;
-      } else {
-        recessBadge.classList.add('hidden');
-      }
-    }
-
-    // Render Student Cards
-    window.renderStudentsGrid = function(filterQuery = '') {
-      const grid = document.getElementById('students-grid');
-      grid.innerHTML = '';
-
-      const query = filterQuery.trim().toLowerCase();
-      const filtered = studentsData.filter(s => {
-        const numStr = s.num.toString().padStart(2, '0');
-        return s.name.toLowerCase().includes(query) || numStr.includes(query) || s.num.toString().includes(query);
-      });
-
-      filtered.forEach(student => {
-        const giftProgress = (student.points % 30) / 30 * 100;
-        const availableGifts = Math.floor(student.points / 30);
-        const isSelected = selectedSet.has(student.num);
-        const isRecess = student.attendance === 'recess';
-
-        const card = document.createElement('div');
-        card.className = `student-card bg-white rounded-3xl p-3.5 sm:p-4 border-2 transition-all shadow-sm flex flex-col justify-between relative overflow-hidden ${
-          isSelected ? 'border-emerald-500 bg-emerald-50/30 shadow-md scale-[1.02]' : isRecess ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200/80 hover:border-slate-300 hover:shadow-md'
-        }`;
-
-        card.innerHTML = `
-          ${isMultiSelectMode ? `
-            <div class="absolute top-3 left-3 z-10">
-              <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectStudent(${student.num})" class="w-5 h-5 text-emerald-600 rounded-md focus:ring-emerald-500">
-            </div>
-          ` : ''}
-
-          <div class="flex items-center justify-between text-xs font-black text-slate-400 mb-1">
-            <span>#${student.num.toString().padStart(2, '0')}</span>
-            <button onclick="toggleStudentAttendance(${student.num})" class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
-              isRecess ? 'bg-rose-500 text-white animate-pulse' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-            }">
-              ${isRecess ? '🚨 留小息' : '正常'}
-            </button>
-          </div>
-
-          <div onclick="${isMultiSelectMode ? `toggleSelectStudent(${student.num})` : `openPointModal(${student.num})`}" class="cursor-pointer text-center space-y-2 py-1">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto monster-avatar-container">
-              ${generateMonsterSVG(student.num)}
-            </div>
-
-            <div>
-              <div class="font-black text-base sm:text-lg text-slate-800 tracking-tight leading-tight">${student.name}</div>
-              ${student.note ? `<div class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 max-w-full truncate">📝 ${student.note}</div>` : ''}
-            </div>
-
-            <div class="flex items-center justify-center gap-1">
-              <span class="text-2xl sm:text-3xl font-black text-slate-800">${student.points}</span>
-              <span class="text-xs font-bold text-slate-400">分</span>
-            </div>
-
-            <div class="space-y-1">
-              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200/60">
-                <div class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full progress-fill" style="width: ${giftProgress}%"></div>
-              </div>
-              <div class="flex justify-between text-[10px] font-bold text-slate-400 px-0.5">
-                <span>兌換進度</span>
-                <span>${student.points % 30}/30</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-slate-100 mt-2 flex gap-1.5">
-            <button onclick="openPointModal(${student.num})" class="flex-1 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1 border border-emerald-200">
-              <i class="fa-solid fa-plus-minus"></i> 加/扣分
-            </button>
-            ${availableGifts > 0 ? `
-              <button onclick="openGiftModal(${student.num})" class="px-2.5 py-1.5 bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-1">
-                <i class="fa-solid fa-gift"></i> <span class="text-[11px] font-extrabold">${availableGifts}</span>
-              </button>
-            ` : ''}
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    };
-
-    // Student Interaction Logic
-    window.handleSearch = function(val) {
-      renderStudentsGrid(val);
-    };
-
-    window.toggleMultiSelectMode = function() {
-      isMultiSelectMode = !isMultiSelectMode;
-      selectedSet.clear();
-      document.getElementById('multiselect-bar').classList.toggle('hidden', !isMultiSelectMode);
-      document.getElementById('selected-count').textContent = '0';
-      renderStudentsGrid();
-    };
-
-    window.toggleSelectStudent = function(num) {
-      if (selectedSet.has(num)) {
-        selectedSet.delete(num);
-      } else {
-        selectedSet.add(num);
-      }
-      document.getElementById('selected-count').textContent = selectedSet.size;
-      renderStudentsGrid(document.getElementById('searchInput').value);
-    };
-
-    window.selectAllStudents = function(bool) {
-      if (bool) {
-        studentsData.forEach(s => selectedSet.add(s.num));
-      } else {
-        selectedSet.clear();
-      }
-      document.getElementById('selected-count').textContent = selectedSet.size;
-      renderStudentsGrid(document.getElementById('searchInput').value);
-    };
-
-    window.openBulkPointModal = function(delta) {
-      if (selectedSet.size === 0) {
-        showToast('請先勾選學生！', true);
-        return;
-      }
-      selectedSet.forEach(num => {
-        const student = studentsData.find(s => s.num === num);
-        if (student) {
-          student.points = Math.max(0, student.points + delta);
-        }
-      });
-      saveState();
-      renderStudentsGrid();
-      playSound(delta > 0 ? 'add' : 'sub');
-      showToast(`已成功為 ${selectedSet.size} 位學生 ${delta > 0 ? '+' : ''}${delta} 分！`);
-    };
-
-    window.openPointModal = function(num) {
-      currentStudentNum = num;
-      const student = studentsData.find(s => s.num === num);
-      if (!student) return;
-
-      document.getElementById('modal-student-title').textContent = `#${student.num.toString().padStart(2, '0')} ${student.name}`;
-      document.getElementById('modal-student-pts').textContent = student.points;
-      document.getElementById('modal-student-avatar').innerHTML = generateMonsterSVG(student.num, 48);
-      document.getElementById('modal-student-note-input').value = student.note || '';
-
-      openModal('pointModal');
-    };
-
-    window.quickAdjustScore = function(delta, reason = '') {
-      if (!currentStudentNum) return;
-      const student = studentsData.find(s => s.num === currentStudentNum);
-      if (!student) return;
-
-      student.points = Math.max(0, student.points + delta);
-      if (reason) {
-        showToast(`${student.name} ${reason} (${delta > 0 ? '+' : ''}${delta}分)`);
-      }
-      saveState();
-      document.getElementById('modal-student-pts').textContent = student.points;
-      renderStudentsGrid(document.getElementById('searchInput').value);
-      playSound(delta > 0 ? 'add' : 'sub');
-    };
-
-    window.saveStudentNote = function() {
-      if (!currentStudentNum) return;
-      const student = studentsData.find(s => s.num === currentStudentNum);
-      if (!student) return;
-      student.note = document.getElementById('modal-student-note-input').value.trim();
-      saveState();
-      closeModal('pointModal');
-      renderStudentsGrid();
-      showToast('已更新學生備註');
-    };
-
-    window.toggleStudentAttendance = function(num) {
-      const student = studentsData.find(s => s.num === num);
-      if (!student) return;
-      student.attendance = student.attendance === 'recess' ? 'present' : 'recess';
-      saveState();
-      renderStudentsGrid();
-      showToast(`${student.name} 已${student.attendance === 'recess' ? '設為留小息' : '取消留小息'}`);
-    };
-
-    window.openGiftModal = function(num) {
-      currentStudentNum = num;
-      const student = studentsData.find(s => s.num === num);
-      if (!student) return;
-
-      const available = Math.floor(student.points / 30);
-      document.getElementById('gift-modal-student-title').textContent = `${student.name} 兌換禮物`;
-      document.getElementById('gift-modal-pts').textContent = student.points;
-      document.getElementById('gift-modal-count').textContent = available;
-
-      const btn = document.getElementById('btn-redeem-action');
-      btn.disabled = available <= 0;
-
-      openModal('giftModal');
-    };
-
-    window.executeRedeemGift = function() {
-      if (!currentStudentNum) return;
-      const student = studentsData.find(s => s.num === currentStudentNum);
-      if (!student || student.points < 30) return;
-
-      student.points -= 30;
-      student.redeemed = (student.redeemed || 0) + 1;
-      saveState();
-      closeModal('giftModal');
-      renderStudentsGrid();
-      playSound('win');
-      showToast(`🎉 成功幫 ${student.name} 兌換 1 份禮物！ (扣除 30 分)`);
-    };
-
-    // Gemini 3.8 Flash API Scanner Engine
-    window.saveApiKey = function(key) {
-      savedGeminiApiKey = key.trim();
-      safeStorageSet(STORAGE_KEYS.API_KEY, savedGeminiApiKey);
-      showToast('API Key 已儲存');
-    };
-
-    window.handleImageSelected = function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        currentAiImageBase64 = evt.target.result.split(',')[1];
-        document.getElementById('ai-preview-img').src = evt.target.result;
-        document.getElementById('ai-preview-box').classList.remove('hidden');
-        document.getElementById('ai-result-section').classList.add('hidden');
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.processWhiteboardImage = async function() {
-      const apiKey = document.getElementById('userApiKey').value.trim() || savedGeminiApiKey;
-      if (!apiKey) {
-        showToast('請先貼上有效的 Gemini API Key！', true);
-        return;
-      }
-
-      document.getElementById('ai-loading').classList.remove('hidden');
-      document.getElementById('ai-preview-box').classList.add('hidden');
-
-      const prompt = `Analyze this whiteboard/paper image containing student seat numbers and added points.
-Return STRICTLY a JSON object without markdown formatting:
-{
-  "recognized": [
-    { "seat": 1, "points": 2 },
-    { "seat": 7, "points": 2 }
-  ],
-  "unclear": [
-    "Blurry handwriting near seat 8 - skipped",
-    "Ambiguous mark beside seat 14 - skipped"
-  ]
-}
-Rule 1: Only include 100% CLEAR, unambiguous seat numbers (between 1 and 41) in "recognized".
-Rule 2: If any number or handwriting is blurry, smudged, or unclear, SKIP IT from "recognized" and list it under "unclear".`;
-
-      const requestPayload = {
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: "image/jpeg", data: currentAiImageBase64 } }
-          ]
-        }],
-        generationConfig: { response_mime_type: "application/json" }
-      };
-
-      const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview'];
-      let success = false;
-
-      for (const model of models) {
-        try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestPayload)
-          });
-
-          if (!response.ok) continue;
-          const data = await response.json();
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawText) continue;
-
-          const jsonClean = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-          const parsed = JSON.parse(jsonClean);
-
-          currentAiResults = parsed.recognized || [];
-          currentAiUnclearList = parsed.unclear || [];
-          displayAiResults(currentAiResults, currentAiUnclearList);
-          success = true;
-          break;
-        } catch (err) {}
-      }
-
-      document.getElementById('ai-loading').classList.add('hidden');
-
-      if (!success) {
-        showToast('AI 辨識失敗，請檢查 API Key 或照片清晰度', true);
-        document.getElementById('ai-preview-box').classList.remove('hidden');
-      }
-    };
-
-    window.updateAiItemPoints = function(idx, val) {
-      const pts = parseInt(val, 10);
-      if (!isNaN(pts) && pts > 0 && currentAiResults[idx]) {
-        currentAiResults[idx].points = pts;
-        displayAiResults(currentAiResults, currentAiUnclearList);
-      }
-    };
-
-    window.removeAiItem = function(idx) {
-      if (currentAiResults[idx]) {
-        currentAiResults.splice(idx, 1);
-        displayAiResults(currentAiResults, currentAiUnclearList);
-        showToast('已刪除該項辨識結果');
-      }
-    };
-
-    function displayAiResults(recognized, unclear) {
-      currentAiUnclearList = unclear || currentAiUnclearList || [];
-      document.getElementById('ai-result-section').classList.remove('hidden');
-      document.getElementById('ai-recognized-count').textContent = `成功辨識 ${recognized.length} 個清晰座號`;
-
-      const seatsContainer = document.getElementById('ai-seats-container');
-      seatsContainer.innerHTML = '';
-      if (recognized.length === 0) {
-        seatsContainer.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-3">目前無辨識項目，可透過下方「手動補填」加入座號</div>`;
-      }
-      recognized.forEach((item, idx) => {
-        const student = studentsData.find(s => s.num === item.seat);
-        const div = document.createElement('div');
-        div.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-2 sm:p-2.5 text-xs flex items-center justify-between font-bold text-emerald-900 gap-1';
-        div.innerHTML = `
-          <div class="truncate flex items-center gap-1 min-w-0 flex-1">
-            <span class="text-emerald-700 font-extrabold">#${item.seat.toString().padStart(2, '0')}</span>
-            <span class="truncate font-semibold text-slate-700">${student ? student.name : '未知'}</span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[11px] text-slate-400 font-normal">加</span>
-            <input type="number" min="1" max="99" value="${item.points}" 
-                   onchange="updateAiItemPoints(${idx}, this.value)" 
-                   class="w-12 text-center bg-white border border-emerald-300 focus:border-emerald-500 rounded-lg py-0.5 text-xs font-black text-emerald-800 outline-none">
-            <span class="text-[11px] text-slate-400 font-normal">分</span>
-            <button onclick="removeAiItem(${idx})" title="刪除此辨識項目" class="ml-1 text-slate-400 hover:text-rose-600 transition-colors p-1">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </div>
-        `;
-        seatsContainer.appendChild(div);
-      });
-
-      const unclearBox = document.getElementById('ai-unclear-box');
-      const unclearList = document.getElementById('ai-unclear-list');
-      unclearList.innerHTML = '';
-      if (currentAiUnclearList.length > 0) {
-        unclearBox.classList.remove('hidden');
-        currentAiUnclearList.forEach(msg => {
-          const li = document.createElement('li');
-          li.textContent = msg;
-          unclearList.appendChild(li);
-        });
-      } else {
-        unclearBox.classList.add('hidden');
-      }
-
-      document.getElementById('btn-apply-ai').disabled = (recognized.length === 0);
-    }
-
-    function populateManualSeatDropdown() {
-      const select = document.getElementById('manualSeatSelect');
-      if (!select) return;
-      select.innerHTML = '';
-      INITIAL_STUDENTS.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.num;
-        opt.textContent = `#${s.num.toString().padStart(2, '0')} ${s.name}`;
-        select.appendChild(opt);
-      });
-    }
-
-    window.addManualSeatItem = function() {
-      const seatNum = parseInt(document.getElementById('manualSeatSelect').value, 10);
-      const pts = parseInt(document.getElementById('manualPtsInput').value, 10) || 1;
-
-      currentAiResults.push({ seat: seatNum, points: pts });
-      displayAiResults(currentAiResults, currentAiUnclearList);
-      showToast(`手動加入座號 #${seatNum} (+${pts}分)`);
-    };
-
-    window.applyAiScanResults = function() {
-      if (currentAiResults.length === 0) return;
-      currentAiResults.forEach(item => {
-        const student = studentsData.find(s => s.num === item.seat);
-        if (student) {
-          student.points += item.points;
-        }
-      });
-      saveState();
-      closeModal('aiModal');
-      renderStudentsGrid();
-      playSound('win');
-      showToast(`🎉 成功更新全班 ${currentAiResults.length} 項 AI 辨識分數！`);
-    };
-
-    // Summary Leaderboard
-    function renderSummary() {
-      const totalPts = studentsData.reduce((a, b) => a + b.points, 0);
-      const totalGifts = studentsData.reduce((a, b) => a + (b.redeemed || 0), 0);
-      document.getElementById('summary-total-pts').textContent = totalPts;
-      document.getElementById('summary-total-gifts').textContent = totalGifts + ' 份';
-      document.getElementById('summary-avg-pts').textContent = (totalPts / studentsData.length).toFixed(1);
-
-      const sorted = [...studentsData].sort((a, b) => b.points - a.points).slice(0, 10);
-      const list = document.getElementById('leaderboard-list');
-      list.innerHTML = '';
-      sorted.forEach((s, idx) => {
-        const div = document.createElement('div');
-        div.className = 'flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold';
-        div.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="w-5 h-5 flex items-center justify-center rounded-full text-white text-[10px] ${idx === 0 ? 'bg-amber-500' : idx === 1 ? 'bg-slate-400' : idx === 2 ? 'bg-amber-700' : 'bg-slate-300'}">${idx + 1}</span>
-            <span>#${s.num.toString().padStart(2, '0')} ${s.name}</span>
-          </div>
-          <span class="text-emerald-600 font-extrabold text-sm">${s.points} 分</span>
-        `;
-        list.appendChild(div);
-      });
-    }
-
-    // Recess List
-    function renderRecessList() {
-      const container = document.getElementById('recess-list-container');
-      const recessStudents = studentsData.filter(s => s.attendance === 'recess');
-      container.innerHTML = '';
-      if (recessStudents.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">目前無人需留小息 🎉</div>`;
-        return;
-      }
-      recessStudents.forEach(s => {
-        const div = document.createElement('div');
-        div.className = 'flex items-center justify-between p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-bold text-rose-900';
-        div.innerHTML = `
-          <span>#${s.num.toString().padStart(2, '0')} ${s.name}</span>
-          <button onclick="toggleStudentAttendance(${s.num}); renderRecessList();" class="px-2.5 py-1 bg-white border border-rose-300 text-rose-700 rounded-xl hover:bg-rose-100">
-            解除留小息
-          </button>
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    window.clearAllRecess = function() {
-      studentsData.forEach(s => { s.attendance = 'present'; });
-      saveState();
-      renderRecessList();
-      renderStudentsGrid();
-      showToast('已清空全班留小息名單');
-    };
-
-    // Random Lottery Wheel
-    window.startLotteryDraw = function() {
-      let count = 0;
-      const interval = setInterval(() => {
-        const rand = studentsData[Math.floor(Math.random() * studentsData.length)];
-        document.getElementById('lottery-avatar').innerHTML = generateMonsterSVG(rand.num, 80);
-        document.getElementById('lottery-name').textContent = `#${rand.num.toString().padStart(2, '0')} ${rand.name}`;
-        playSound('sub');
-        count++;
-        if (count > 15) {
-          clearInterval(interval);
-          playSound('win');
-          showToast(`🎯 抽中了 #${rand.num.toString().padStart(2, '0')} ${rand.name}！`);
-        }
-      }, 100);
-    };
-
-    // Backup & Reset
-    window.exportBackupJSON = function() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(studentsData, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `2B_Class_Scores_Backup_${new Date().toISOString().slice(0, 10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    };
-
-    window.confirmResetAllData = function() {
-      openModal('resetConfirmModal');
-    };
-
-    window.executeResetAllData = async function() {
-      studentsData = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
-      await saveState();
-      renderStudentsGrid();
-      closeModal('resetConfirmModal');
-      showToast('全班分數已更新為最新預設狀態 (1,657分) 並同步至雲端');
-    };
-
-    // Timer & Grouping Utilities
-    window.setTimerSeconds = function(sec) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerSeconds = sec;
-      updateTimerDisplay();
-      document.getElementById('btn-timer-toggle').textContent = '開始計時';
-    };
-
-    function updateTimerDisplay() {
-      const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
-      const secs = (timerSeconds % 60).toString().padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
-    }
-
-    window.toggleTimer = function() {
-      const btn = document.getElementById('btn-timer-toggle');
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        btn.textContent = '繼續計時';
-      } else {
-        btn.textContent = '暫停計時';
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerDisplay();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            btn.textContent = '時間到！';
-            playSound('win');
-            showToast('⏰ 倒數計時結束！');
-          }
-        }, 1000);
-      }
-    };
-
-    window.resetTimer = function() {
-      setTimerSeconds(180);
-    };
-
-    window.generateRandomGroups = function() {
-      const numGroups = parseInt(document.getElementById('groupCountSelect').value, 10) || 6;
-      const shuffled = [...studentsData].sort(() => Math.random() - 0.5);
-      const groups = Array.from({ length: numGroups }, () => []);
-      shuffled.forEach((student, idx) => {
-        groups[idx % numGroups].push(student);
-      });
-
-      const container = document.getElementById('groups-container');
-      container.innerHTML = '';
-      groups.forEach((members, idx) => {
-        const div = document.createElement('div');
-        div.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2';
-        div.innerHTML = `
-          <div class="font-extrabold text-xs text-teal-700 flex items-center justify-between border-b border-slate-200 pb-1">
-            <span>第 ${idx + 1} 組</span>
-            <span class="text-slate-400">${members.length} 人</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${members.map(m => `<span class="px-2 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700">#${m.num.toString().padStart(2, '0')} ${m.name}</span>`).join('')}
-          </div>
-        `;
-        container.appendChild(div);
-      });
-    };
-
-    // Execute Startup
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', init);
     } else {
