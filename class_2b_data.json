@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1796628601149,
+  "updatedAt": 1796628613955,
   "students": [
     {
       "id": 1,
@@ -176,7 +176,7 @@
       "id": 18,
       "num": "18",
       "name": "林奕謙",
-      "points": 34,
+      "points": 39,
       "redeemedCount": 0,
       "attendance": "present",
       "recess": false,
