@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1796952854772,
+  "updatedAt": 1796952858464,
   "students": [
     {
       "id": 1,
@@ -397,7 +397,7 @@
       "num": "40",
       "name": "吳凱峰",
       "points": 62,
-      "redeemedCount": 1,
+      "redeemedCount": 2,
       "attendance": "present",
       "recess": false,
       "note": ""
