@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1796952873570,
+  "updatedAt": 1796952892160,
   "students": [
     {
       "id": 1,
@@ -67,7 +67,7 @@
       "num": "07",
       "name": "周景謙",
       "points": 65,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
