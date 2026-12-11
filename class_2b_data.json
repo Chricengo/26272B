@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1796952796317,
+  "updatedAt": 1796952804859,
   "students": [
     {
       "id": 1,
@@ -357,7 +357,7 @@
       "num": "36",
       "name": "黃正然",
       "points": 42,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
