@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1796952776901,
+  "updatedAt": 1796952796317,
   "students": [
     {
       "id": 1,
@@ -297,7 +297,7 @@
       "num": "30",
       "name": "邱添",
       "points": 41,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
