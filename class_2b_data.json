@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228726740,
+  "updatedAt": 1797228729460,
   "students": [
     {
       "id": 1,
@@ -137,7 +137,7 @@
       "num": "14",
       "name": "葉御琳",
       "points": 54,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -147,7 +147,7 @@
       "num": "15",
       "name": "郭靖希",
       "points": 48,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
