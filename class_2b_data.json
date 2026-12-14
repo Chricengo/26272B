@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228620836,
+  "updatedAt": 1797228626055,
   "students": [
     {
       "id": 1,
@@ -37,7 +37,7 @@
       "num": "04",
       "name": "鄭芊楠",
       "points": 45,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -47,7 +47,7 @@
       "num": "05",
       "name": "張可宜",
       "points": 46,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
