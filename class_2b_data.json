@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228630299,
+  "updatedAt": 1797228631393,
   "students": [
     {
       "id": 1,
@@ -107,7 +107,7 @@
       "num": "11",
       "name": "鍾曜駿",
       "points": 48,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
