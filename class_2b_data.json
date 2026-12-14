@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228631393,
+  "updatedAt": 1797228644298,
   "students": [
     {
       "id": 1,
@@ -87,7 +87,7 @@
       "num": "09",
       "name": "徐歌",
       "points": 45,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
