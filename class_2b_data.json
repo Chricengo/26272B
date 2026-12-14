@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228753142,
+  "updatedAt": 1797228755213,
   "students": [
     {
       "id": 1,
@@ -367,7 +367,7 @@
       "num": "37",
       "name": "王嘉昕",
       "points": 56,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
