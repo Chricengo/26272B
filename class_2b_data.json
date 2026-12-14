@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228773102,
+  "updatedAt": 1797228775575,
   "students": [
     {
       "id": 1,
@@ -257,7 +257,7 @@
       "num": "26",
       "name": "李宗睿",
       "points": 48,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -267,7 +267,7 @@
       "num": "27",
       "name": "李雨桐",
       "points": 50,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -277,7 +277,7 @@
       "num": "28",
       "name": "廖珞謙",
       "points": 41,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
