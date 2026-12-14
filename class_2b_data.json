@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228775575,
+  "updatedAt": 1797228779702,
   "students": [
     {
       "id": 1,
@@ -237,7 +237,7 @@
       "num": "24",
       "name": "梁禮昭",
       "points": 47,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
