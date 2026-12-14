@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228755213,
+  "updatedAt": 1797228768746,
   "students": [
     {
       "id": 1,
@@ -347,7 +347,7 @@
       "num": "35",
       "name": "黃靖恩",
       "points": 48,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
