@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228626055,
+  "updatedAt": 1797228630299,
   "students": [
     {
       "id": 1,
@@ -57,7 +57,7 @@
       "num": "06",
       "name": "張素文",
       "points": 51,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -117,7 +117,7 @@
       "num": "12",
       "name": "方睿晴",
       "points": 45,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
