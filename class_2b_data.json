@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228771163,
+  "updatedAt": 1797228773102,
   "students": [
     {
       "id": 1,
@@ -247,7 +247,7 @@
       "num": "25",
       "name": "梁祐喬",
       "points": 46,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
