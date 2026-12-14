@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228729460,
+  "updatedAt": 1797228731618,
   "students": [
     {
       "id": 1,
@@ -157,7 +157,7 @@
       "num": "16",
       "name": "林寶",
       "points": 45,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
@@ -167,7 +167,7 @@
       "num": "17",
       "name": "林宥孜",
       "points": 54,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
