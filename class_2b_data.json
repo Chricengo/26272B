@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228585963,
+  "updatedAt": 1797228586800,
   "students": [
     {
       "id": 1,
@@ -17,7 +17,7 @@
       "num": "02",
       "name": "陳弘量",
       "points": 48,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
