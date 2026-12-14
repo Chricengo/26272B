@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797228732902,
+  "updatedAt": 1797228751802,
   "students": [
     {
       "id": 1,
@@ -407,7 +407,7 @@
       "num": "41",
       "name": "張晨宇",
       "points": 54,
-      "redeemedCount": 0,
+      "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
       "note": ""
