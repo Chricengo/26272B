@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797490582422,
+  "updatedAt": 1797490586381,
   "students": [
     {
       "id": 1,
@@ -186,7 +186,7 @@
       "id": 19,
       "num": "19",
       "name": "劉綽妍",
-      "points": 45,
+      "points": 48,
       "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
