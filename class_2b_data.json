@@ -1,6 +1,6 @@
 {
   "version": "2026-12-07-v1905",
-  "updatedAt": 1797490592985,
+  "updatedAt": 1797490600146,
   "students": [
     {
       "id": 1,
@@ -326,7 +326,7 @@
       "id": 33,
       "num": "33",
       "name": "謝明曦",
-      "points": 48,
+      "points": 53,
       "redeemedCount": 1,
       "attendance": "present",
       "recess": false,
